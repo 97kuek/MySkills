@@ -1,23 +1,23 @@
 # タスク別のプロンプト設計
 
-## 判断の境界が伝わらない
+## 対象の範囲が伝わらない
 
-似た入力で判定が変わる例を並べ、例の追加前後を対象モデルで試す。 [Anthropic の例と区切り方のガイド](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#use-examples-effectively)
+よく似た入力でも判定が分かれる例を並べる。実際に使うモデルで、プロンプトに例を入れる前後の出力を比べる。 [Anthropic の例と区切り方のガイド](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#use-examples-effectively)
 
 ```markdown
 ## タスク
 
-会議メモから、実施への合意が明記されている作業を抽出する。
+会議メモから、実施することに合意したと明記されている作業を抽出する。
 
 ## 出力
 
-各作業を次の3項目で表し、オブジェクトの JSON 配列だけを返す。
+作業ごとに次の3項目を持つオブジェクトを作る。作ったオブジェクトを JSON 配列にまとめ、その配列だけを返す。
 
-- task は作業内容。
-- owner は担当者名。
-- due_date はメモにある期限。
+- `task` は作業の内容。
+- `owner` は担当者の名前。
+- `due_date` はメモに書かれた期限。
 
-担当者名や期限が不明なら、該当する項目に null を入れる。該当する作業がなければ [] を返す。
+会議メモから担当者の名前が分からなければ `owner` を、作業の期限が分からなければ `due_date` を `null` にする。該当する作業がなければ `[]` を返す。
 
 ## 判定例
 
@@ -31,37 +31,37 @@
 {{会議メモ}}
 ```
 
-## 長文や複数資料から根拠を拾えない
+## 長文や複数の資料で根拠を見落とす
 
-1. 判断に必要な資料を選び、資料名や節番号など、出力から元の箇所をたどれる目印を付ける。 [Anthropic の根拠付けガイド](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations)
-2. 実際の入力に近い長さで、資料の量や配置を変えて比較する。 [Liu et al., Lost in the Middle](https://arxiv.org/abs/2307.03172)
+1. 判断に必要な資料を選ぶ。資料名や節番号など、出力から根拠をたどる手がかりを付けて渡す。 [Anthropic の根拠付けガイド](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations)
+2. 実際の入力に近い長さで、資料の量やプロンプト内の配置を変えて結果を比べる。 [Liu et al., Lost in the Middle](https://arxiv.org/abs/2307.03172)
 
-## 会話で確定した要件を拾えない
+## 会話で決まった要件を見落とす
 
-1. 過去のやりとりから、確定した要件と確認が必要な条件を拾う。
-2. 作成や実行を依頼する回に、その時点で有効な要件を一か所にまとめる。会話を使う機能では、途中で条件が追加・変更されるケースも試す。 [Laban et al., ICLR 2026](https://openreview.net/pdf/7161cfb10c26ee4c0318bd8d0c4fcb18faf47dda.pdf)
+1. これまでのやりとりを読み、決まった要件と、まだ確認が必要な条件を整理する。
+2. モデルに成果物の作成や作業の実行を頼むときは、その時点で有効な要件を一か所にまとめて渡す。会話を使う機能なら、途中で条件が追加されたり変わったりする場合も試す。 [Laban et al., ICLR 2026](https://openreview.net/pdf/7161cfb10c26ee4c0318bd8d0c4fcb18faf47dda.pdf)
 
 ## 後続処理で形式エラーが起きる
 
-1. 受け取り側の仕様を確認する。対応する API があれば、スキーマ付きの構造化出力を使う。
-   - 項目や型はスキーマに置く。
-   - 値を選ぶ判断基準はプロンプトに書く。
-2. 呼び出し側で拒否や未完了の応答を扱い、業務上の整合性を検証する。 [OpenAI の構造化出力ガイド](https://developers.openai.com/api/docs/guides/structured-outputs)
+1. 出力を受け取る側の仕様を確認する。API がスキーマを指定できる構造化出力に対応していれば、それを使う。
+   - 項目と型はスキーマで指定する。
+   - 値をどう選ぶかはプロンプトに書く。
+2. モデルが回答を拒否したり応答が途中で終わったりした場合は、呼び出し側で対処する。出力が業務上のルールに合っているかも確認する。 [OpenAI の構造化出力ガイド](https://developers.openai.com/api/docs/guides/structured-outputs)
 
-## 複数の処理のどこで失敗したか分からない
+## どの工程で失敗したか分からない
 
-1. 工程を明確に分けられるなら、中間結果を確認できる地点を作る。たとえば抽出した根拠を確認してから最終判定に進む。 [Anthropic のプロンプト連鎖ガイド](https://www.anthropic.com/research/building-effective-agents#workflow-prompt-chaining)
-2. 元の方法と精度・推論時間・コストを比較する。
+1. 工程をはっきり分けられるなら、途中で結果を確かめられるようにする。たとえば、根拠を抽出した段階で内容を確認してから最終判定に進む。 [Anthropic のプロンプト連鎖ガイド](https://www.anthropic.com/research/building-effective-agents#workflow-prompt-chaining)
+2. 元の方法と、工程を分けた方法の精度、推論時間、コストを比べる。
 
-## 書式や例の順番で挙動が変わる
+## 書式や例の順番で結果が変わる
 
-少数例を使った実験では、意味を保った書式の変更や、同じ例の並べ替えでも成績が変わった。 [Sclar et al., ICLR 2024](https://proceedings.iclr.cc/paper_files/paper/2024/hash/6c0e99d736da621403018ca7b32b1a4d-Abstract-Conference.html) · [Lu et al., ACL 2022](https://aclanthology.org/2022.acl-long.556/)
+少数の例を使った実験では意味を保ったまま書式や例の順番を変えるだけで成績に差が出た。 [Sclar et al., ICLR 2024](https://proceedings.iclr.cc/paper_files/paper/2024/hash/6c0e99d736da621403018ca7b32b1a4d-Abstract-Conference.html) · [Lu et al., ACL 2022](https://aclanthology.org/2022.acl-long.556/)
 
-1. 意味と例の内容を維持し、見出し・区切り方・例の順番のうち、一つだけを変える。
-2. 実際の入力に近い同じデータを使い、モデル、推論設定、採点方法を揃えて、元の案と変更案を比べる。
-3. 点差が出たケースの出力を読み、内容の違いか、採点器が要件上許容される表現を誤りと判定したのかを見分ける。 [Hua et al., EMNLP 2025](https://aclanthology.org/2025.emnlp-main.1006/)
+1. 指示の意味と例の内容を保ったまま、見出し、区切り方、例の順番のうち一つだけを変える。
+2. 元の案と変更案を、実際の入力に近い同じデータで試す。モデル、推論の設定、採点方法もそろえる。
+3. 点数に差が出た例は実際の出力を読む。出力の意味が違ったのか、要件を満たす表現を採点器が誤りと判定したのかを確かめる。 [Hua et al., EMNLP 2025](https://aclanthology.org/2025.emnlp-main.1006/)
 
-## モデルを替える・手順の指定を調整する
+## モデルや手順の指定を変える
 
-- **モデルを変更する場合。** 同じプロンプトと入力で、合否を左右する条件を再評価する。以前は暗黙に満たしていた条件も確認する。 [Yang et al., Findings of ACL 2026](https://aclanthology.org/2026.findings-acl.441/)
-- **手順の指定を調整する場合。** 同じモデルと入力で、手順の指定の有無を比べる。推論モデルでは、到達点と制約を示した案を基準にする。 [OpenAI の推論モデル向けガイド](https://developers.openai.com/api/docs/guides/reasoning-best-practices)
+- モデルを替える場合は、同じプロンプトと入力で、合否を左右する条件を満たせるか改めて確かめる。プロンプトに書かなくても以前のモデルが満たしていた条件も確かめる。 [Yang et al., Findings of ACL 2026](https://aclanthology.org/2026.findings-acl.441/)
+- 手順の指定を見直す場合は、同じモデルと入力で、手順を書いた案と省いた案を比べる。推論モデルでは完了の条件と制約を示した案を比較の基準にする。 [OpenAI の推論モデル向けガイド](https://developers.openai.com/api/docs/guides/reasoning-best-practices)
