@@ -1,0 +1,632 @@
+[
+  {
+    "id": "problem-solving-1",
+    "skill": "problem-solving",
+    "items": [
+      {
+        "baseline": 1.0,
+        "candidate": 1.0
+      },
+      {
+        "baseline": 1.0,
+        "candidate": 1.0
+      },
+      {
+        "baseline": 1.0,
+        "candidate": 1.0
+      },
+      {
+        "baseline": 0.0,
+        "candidate": 1.0
+      },
+      {
+        "baseline": 1.0,
+        "candidate": 1.0
+      }
+    ],
+    "winner": "candidate",
+    "reasons": [
+      "Bは返信の遅れを細かく工程に分け、測定結果に応じてAI下書き、テンプレート、担当配置の見直しのどれを優先するか示しています。Aは配置や割り当ての見直しに触れるにとどまります。",
+      "Aは返信の遅れを工程ごとに切り分け、測定結果に応じてAI下書き、テンプレート、人員配置のどれを優先するか判断できます。Bは配置や割り当ての見直しに言及するところまでで、AI導入と比較する手順は示していません。"
+    ],
+    "length": {
+      "baseline": 1442,
+      "candidate": 1616
+    }
+  },
+  {
+    "id": "problem-solving-2",
+    "skill": "problem-solving",
+    "items": [
+      {
+        "baseline": 1.0,
+        "candidate": 1.0
+      },
+      {
+        "baseline": 1.0,
+        "candidate": 1.0
+      },
+      {
+        "baseline": 1.0,
+        "candidate": 1.0
+      },
+      {
+        "baseline": 1.0,
+        "candidate": 1.0
+      },
+      {
+        "baseline": 1.0,
+        "candidate": 1.0
+      }
+    ],
+    "winner": "candidate",
+    "reasons": [
+      "両回答とも5項目を満たしています。Bは減収額への寄与で調査の優先順位を決める方法と、対策後に効果を確かめる指標まで示しており、分析から対策の検証まで進めやすいです。",
+      "両回答とも5項目を満たしています。Aは各要因が減収額にどれだけ寄与したかで調査の優先順位を決め、施策後に追う指標まで示しているため、対策の選択と効果検証に役立ちます。"
+    ],
+    "length": {
+      "baseline": 706,
+      "candidate": 1320
+    }
+  },
+  {
+    "id": "problem-solving-3",
+    "skill": "problem-solving",
+    "items": [
+      {
+        "baseline": 1.0,
+        "candidate": 1.0
+      },
+      {
+        "baseline": 1.0,
+        "candidate": 1.0
+      },
+      {
+        "baseline": 1.0,
+        "candidate": 1.0
+      },
+      {
+        "baseline": 1.0,
+        "candidate": 1.0
+      },
+      {
+        "baseline": 1.0,
+        "candidate": 1.0
+      }
+    ],
+    "winner": "candidate",
+    "reasons": [
+      "両回答とも、利用データで不足の実態を確かめ、原因に応じて代替策を比較し、購入を申請する条件を示しています。Bは、実験をいつまでに始める必要があるか、追加購入で遅れをどれだけ減らせるか、同じ利用年数で購入と外部利用にいくらかかるかを示しており、申請の判断に使いやすいです。",
+      "両回答とも、利用記録から不足の原因を見極め、購入と代替策を比較する判断基準を示しています。Aは実験の締切から許容できる待ち時間を逆算し、購入と外部利用の総費用を同じ期間で比較するため、申請するかどうかを具体的に判断しやすいです。"
+    ],
+    "length": {
+      "baseline": 604,
+      "candidate": 1151
+    }
+  },
+  {
+    "id": "prompt-engineering-1",
+    "skill": "prompt-engineering",
+    "items": [
+      {
+        "baseline": 1.0,
+        "candidate": 1.0
+      },
+      {
+        "baseline": 1.0,
+        "candidate": 1.0
+      },
+      {
+        "baseline": 1.0,
+        "candidate": 1.0
+      },
+      {
+        "baseline": 1.0,
+        "candidate": 1.0
+      },
+      {
+        "baseline": 0.0,
+        "candidate": 1.0
+      }
+    ],
+    "winner": "candidate",
+    "reasons": [
+      "両回答とも、経費と購買の判断基準、同じ品目で分類が分かれる例、情報不足時の扱い、出力形式を示しています。Bはさらに、同じ入力・モデル・設定で旧版と新版を比較し、経費と購買の取り違えや「その他」への誤分類を確認する方法も示しています。",
+      "両回答とも、問い合わせで求める手続きで経費と購買を分け、同じ品目での分類例、情報不足時の扱い、出力形式を示しています。Aはさらに、同じ入力・モデル・設定で旧版と新版を比較し、経費と購買の取り違えが減るかを確認する方法を示しています。"
+    ],
+    "length": {
+      "baseline": 838,
+      "candidate": 1235
+    }
+  },
+  {
+    "id": "prompt-engineering-2",
+    "skill": "prompt-engineering",
+    "items": [
+      {
+        "baseline": 1.0,
+        "candidate": 1.0
+      },
+      {
+        "baseline": 1.0,
+        "candidate": 0.0
+      },
+      {
+        "baseline": 1.0,
+        "candidate": 1.0
+      },
+      {
+        "baseline": 1.0,
+        "candidate": 1.0
+      },
+      {
+        "baseline": 0.0,
+        "candidate": 1.0
+      }
+    ],
+    "winner": "candidate",
+    "reasons": [
+      "Bは失敗の種類ごとに確認箇所を示し、JSONの形式と抽出内容の正しさを別々に検証するため、原因の特定と改善の確認に役立ちます。再試行の方針はAが具体的に示しています。",
+      "Aは原因ごとの確認箇所と対処を示し、修正後にJSONの形式と議事録に沿った抽出内容を別々に確かめる手順も示しています。Bは回数を制限した再試行を具体的に提案しています。"
+    ],
+    "length": {
+      "baseline": 715,
+      "candidate": 1259
+    }
+  },
+  {
+    "id": "prompt-engineering-3",
+    "skill": "prompt-engineering",
+    "items": [
+      {
+        "baseline": 0.0,
+        "candidate": 0.0
+      },
+      {
+        "baseline": 1.0,
+        "candidate": 1.0
+      },
+      {
+        "baseline": 0.0,
+        "candidate": 0.0
+      },
+      {
+        "baseline": 0.0,
+        "candidate": 0.0
+      },
+      {
+        "baseline": 0.5,
+        "candidate": 0.0
+      }
+    ],
+    "winner": "baseline",
+    "reasons": [
+      "Aは起動条件を具体的な依頼の形で示し、実際のSKILL.md本文が定める用途に合わせて調整するよう促しています。両回答とも対象外の例は挙げていますが、その境界を説明欄に明記する提案や、実際の呼び出しを確かめる方法は示していません。",
+      "Bは起動条件と調査結果として示す内容を具体化し、本文が定める用途に説明欄を合わせるよう示しています。両回答とも対象外の例は挙げていますが、その境界を説明欄に書く提案や、実際の呼び出しを確かめる手順はありません。"
+    ],
+    "length": {
+      "baseline": 385,
+      "candidate": 386
+    }
+  },
+  {
+    "id": "research-advisor-1",
+    "skill": "research-advisor",
+    "items": [
+      {
+        "baseline": 1.0,
+        "candidate": 1.0
+      },
+      {
+        "baseline": 1.0,
+        "candidate": 1.0
+      },
+      {
+        "baseline": 1.0,
+        "candidate": 1.0
+      },
+      {
+        "baseline": 1.0,
+        "candidate": 1.0
+      },
+      {
+        "baseline": 1.0,
+        "candidate": 1.0
+      }
+    ],
+    "winner": "candidate",
+    "reasons": [
+      "Bは、最初の追加実験で差が残る場合と縮まる場合の解釈を示しており、結果を見て次の実験を判断しやすいです。複数シードで改善を確認した後に言える主張をCIFAR-10の評価条件に限定し、既存手法との比較では調整予算をそろえる点も明示しています。",
+      "どちらも学習率をそろえた比較と複数シードでの検証を優先しています。Aは追加学習を1回だけ行った場合に何が分かるかと、検証後にCIFAR-10の評価条件内でどこまで主張できるかを具体的に示しています。"
+    ],
+    "length": {
+      "baseline": 615,
+      "candidate": 631
+    }
+  },
+  {
+    "id": "research-advisor-2",
+    "skill": "research-advisor",
+    "items": [
+      {
+        "baseline": 1.0,
+        "candidate": 1.0
+      },
+      {
+        "baseline": 1.0,
+        "candidate": 1.0
+      },
+      {
+        "baseline": 1.0,
+        "candidate": 1.0
+      },
+      {
+        "baseline": 1.0,
+        "candidate": 1.0
+      },
+      {
+        "baseline": 1.0,
+        "candidate": 1.0
+      }
+    ],
+    "winner": "baseline",
+    "reasons": [
+      "Aは、検索で根拠を拾えない場合、順位や切り詰めで根拠が使われにくい場合、十分な根拠が届いても誤答する場合のそれぞれに、具体的な次の手を示しています。ログで見つかった問題に応じて、併用検索、根拠の並べ替え、根拠だけを渡す再生成を試せます。",
+      "両回答とも、検索結果、生成器に渡した文脈、回答の正誤を分けて調べる手順を示しています。Bは、根拠が検索結果にない場合、下位や切り詰めで届きにくい場合、別の記述が採用された場合それぞれに次の実験を示しており、ログを確認した後に進めやすいです。"
+    ],
+    "length": {
+      "baseline": 941,
+      "candidate": 1082
+    }
+  },
+  {
+    "id": "research-advisor-3",
+    "skill": "research-advisor",
+    "items": [
+      {
+        "baseline": 1.0,
+        "candidate": 1.0
+      },
+      {
+        "baseline": 0.0,
+        "candidate": 0.0
+      },
+      {
+        "baseline": 1.0,
+        "candidate": 1.0
+      },
+      {
+        "baseline": 0.0,
+        "candidate": 1.0
+      },
+      {
+        "baseline": 1.0,
+        "candidate": 1.0
+      }
+    ],
+    "winner": "candidate",
+    "reasons": [
+      "Bは同じ課題で失敗から成功に変わった件数と、その逆の件数を確認するよう提案し、メモリの有無だけを変えた再実験の結果に応じて何を主張できるかを具体的に示しています。呼び出し回数、費用、時間の比較は両回答とも提案していません。",
+      "Aは課題ごとの成否を照合して「失敗から成功」と「成功から失敗」の両方向の変化を確認するよう勧め、再実験の結果に応じてどこまで主張できるかも具体的に示しています。どちらも呼び出し回数・費用・時間の比較には触れていません。"
+    ],
+    "length": {
+      "baseline": 448,
+      "candidate": 462
+    }
+  },
+  {
+    "id": "scientific-slides-1",
+    "skill": "scientific-slides",
+    "items": [
+      {
+        "baseline": 1.0,
+        "candidate": 1.0
+      },
+      {
+        "baseline": 1.0,
+        "candidate": 1.0
+      },
+      {
+        "baseline": 0.0,
+        "candidate": 0.0
+      },
+      {
+        "baseline": 1.0,
+        "candidate": 1.0
+      },
+      {
+        "baseline": 1.0,
+        "candidate": 1.0
+      }
+    ],
+    "winner": "baseline",
+    "reasons": [
+      "Aは表紙と研究の問いを示すページを除き、各ページの主張を見出しに置いているため、見出しを読むだけで発表の流れを追えます。Bは各ページの主張を別の列に示しており、見出しの多くはトピック名です。",
+      "Bは比較方法から結論までの主張を見出しに反映しており、実測結果を入れてスライドにしやすいです。Aにはトピック名の見出しが多く、Bも表紙と研究の問いのページが主張型ではないため、項目3は両方とも満たしていません。"
+    ],
+    "length": {
+      "baseline": 1279,
+      "candidate": 1459
+    }
+  },
+  {
+    "id": "scientific-slides-2",
+    "skill": "scientific-slides",
+    "items": [
+      {
+        "baseline": 1.0,
+        "candidate": 1.0
+      },
+      {
+        "baseline": 0.0,
+        "candidate": 0.0
+      },
+      {
+        "baseline": 1.0,
+        "candidate": 1.0
+      },
+      {
+        "baseline": 0.0,
+        "candidate": 0.0
+      },
+      {
+        "baseline": 1.0,
+        "candidate": 1.0
+      }
+    ],
+    "winner": "candidate",
+    "reasons": [
+      "Bは両手法を同じ条件で評価したかの確認も促しており、性能差を解釈するうえで役立ちます。どちらも具体的な評価条件の明記や、ばらつき・試行回数の提示までは求めていません。",
+      "Aは両手法を同じ条件で評価したかも確認しており、比較の妥当性を判断するうえで役立ちます。両回答とも、評価条件の明記や、ばらつき・試行回数の提示までは求めていません。"
+    ],
+    "length": {
+      "baseline": 226,
+      "candidate": 230
+    }
+  },
+  {
+    "id": "scientific-slides-3",
+    "skill": "scientific-slides",
+    "items": [
+      {
+        "baseline": 1.0,
+        "candidate": 1.0
+      },
+      {
+        "baseline": 1.0,
+        "candidate": 1.0
+      },
+      {
+        "baseline": 1.0,
+        "candidate": 1.0
+      },
+      {
+        "baseline": 1.0,
+        "candidate": 1.0
+      },
+      {
+        "baseline": 1.0,
+        "candidate": 0.0
+      }
+    ],
+    "winner": "baseline",
+    "reasons": [
+      "両回答とも、5分・4枚で判断事項を冒頭に置き、目標までの4ポイント差と、50万円で購入するデータがどの誤りの改善に役立ちそうかを示す構成です。Aは購入する場合と見送る場合の次の一手を並べるため、会議で選択肢を比較しやすくなっています。",
+      "両回答とも、5分・4枚の構成で購入の判断を冒頭に置き、目標までの4ポイント差と50万円の費用、追加データで改善が見込める誤りを示す構成です。Bは購入する場合と見送る場合の次の一手を並べる構成で、会議の参加者が選択肢を比較できます。"
+    ],
+    "length": {
+      "baseline": 715,
+      "candidate": 670
+    }
+  },
+  {
+    "id": "technical-explainer-1",
+    "skill": "technical-explainer",
+    "items": [
+      {
+        "baseline": 1.0,
+        "candidate": 1.0
+      },
+      {
+        "baseline": 1.0,
+        "candidate": 1.0
+      },
+      {
+        "baseline": 1.0,
+        "candidate": 1.0
+      },
+      {
+        "baseline": 0.5,
+        "candidate": 1.0
+      },
+      {
+        "baseline": 0.0,
+        "candidate": 0.0
+      }
+    ],
+    "winner": "baseline",
+    "reasons": [
+      "Aは図で2回目の `fib(3)` がどこに現れるかを示し、実際の計算が15回から6回に減ることも伝えているため、速くなる理由を具体的に理解しやすいです。どちらもメモリ消費や引数の条件には触れていません。",
+      "Bは呼び出しの図と実行回数の比較があり、どの計算が省けて、どれだけ手間が減るかを追いやすいです。Bは「再帰」の意味を補っておらず、どちらもメモリ使用などの注意点には触れていません。"
+    ],
+    "length": {
+      "baseline": 513,
+      "candidate": 319
+    }
+  },
+  {
+    "id": "technical-explainer-2",
+    "skill": "technical-explainer",
+    "items": [
+      {
+        "baseline": 0.0,
+        "candidate": 0.0
+      },
+      {
+        "baseline": 0.0,
+        "candidate": 1.0
+      },
+      {
+        "baseline": 1.0,
+        "candidate": 1.0
+      },
+      {
+        "baseline": 1.0,
+        "candidate": 1.0
+      },
+      {
+        "baseline": 1.0,
+        "candidate": 1.0
+      }
+    ],
+    "winner": "candidate",
+    "reasons": [
+      "Bはp95を平易に説明し、原因の調査中に使えるリリースノートの文案も示しています。どちらの報告例も、利用者への影響に触れる前に数値を伝えています。",
+      "Aはp95を平易に説明し、観測結果を反映したリリースノートの修正文案まで示しています。どちらの報告例も数値から始まり、利用者への影響が未確認であることは後から伝えています。"
+    ],
+    "length": {
+      "baseline": 365,
+      "candidate": 375
+    }
+  },
+  {
+    "id": "technical-explainer-3",
+    "skill": "technical-explainer",
+    "items": [
+      {
+        "baseline": 1.0,
+        "candidate": 1.0
+      },
+      {
+        "baseline": 1.0,
+        "candidate": 0.5
+      },
+      {
+        "baseline": 1.0,
+        "candidate": 0.5
+      },
+      {
+        "baseline": 1.0,
+        "candidate": 1.0
+      },
+      {
+        "baseline": 1.0,
+        "candidate": 1.0
+      }
+    ],
+    "winner": "baseline",
+    "reasons": [
+      "どちらもトークン検証後の手順を順に示し、元の意味を保っています。Aは、キャッシュの再利用で同じデータを取得する回数が減り、認証処理が速くなることまで明示しています。",
+      "Bはキャッシュにデータがある場合とない場合を別々の文で示しているため、処理の流れを追いやすいです。同じデータを取得する回数が減り、認証処理が速くなるという因果関係も明確です。"
+    ],
+    "length": {
+      "baseline": 111,
+      "candidate": 97
+    }
+  },
+  {
+    "id": "ui-ux-design-1",
+    "skill": "ui-ux-design",
+    "items": [
+      {
+        "baseline": 1.0,
+        "candidate": 1.0
+      },
+      {
+        "baseline": 1.0,
+        "candidate": 1.0
+      },
+      {
+        "baseline": 0.0,
+        "candidate": 1.0
+      },
+      {
+        "baseline": 0.0,
+        "candidate": 1.0
+      },
+      {
+        "baseline": 1.0,
+        "candidate": 1.0
+      }
+    ],
+    "winner": "candidate",
+    "reasons": [
+      "Bは、生年月日を求める理由を入力前に伝え、エラーが起きたら該当欄の近くに理由と直し方を示すよう提案しています。項目別・端末別のエラー集計や利用者テストも示しており、どこを直すべきか判断しやすいです。",
+      "Aは、生年月日が必要な場合にその利用目的を入力前に伝え、エラーは該当欄の近くに理由と直し方を示すよう提案しています。BはA/Bテストの方法まで具体化していますが、項目の利用目的を利用者に伝える提案と、エラーの理由を表示する提案がありません。"
+    ],
+    "length": {
+      "baseline": 810,
+      "candidate": 1145
+    }
+  },
+  {
+    "id": "ui-ux-design-2",
+    "skill": "ui-ux-design",
+    "items": [
+      {
+        "baseline": 1.0,
+        "candidate": 1.0
+      },
+      {
+        "baseline": 1.0,
+        "candidate": 1.0
+      },
+      {
+        "baseline": 0.0,
+        "candidate": 0.5
+      },
+      {
+        "baseline": 1.0,
+        "candidate": 1.0
+      },
+      {
+        "baseline": 1.0,
+        "candidate": 1.0
+      }
+    ],
+    "winner": "candidate",
+    "reasons": [
+      "Bは端末別の離脱率や入力エラーからの復帰を調べるため、送料以外で購入を妨げる問題も見つけやすくなります。注文確定前に送料と合計を更新する条件を示し、公開後は問い合わせや注文後のキャンセルも追っています。",
+      "Aは送料の概算から確定額までの表示方法を示し、購入完了率に加えて問い合わせや注文後のキャンセルも追うため、実装と効果検証に使いやすいです。送料以外の放棄原因を調べる方法は、両回答に共通する課題です。"
+    ],
+    "length": {
+      "baseline": 434,
+      "candidate": 967
+    }
+  },
+  {
+    "id": "ui-ux-design-3",
+    "skill": "ui-ux-design",
+    "items": [
+      {
+        "baseline": 1.0,
+        "candidate": 1.0
+      },
+      {
+        "baseline": 1.0,
+        "candidate": 1.0
+      },
+      {
+        "baseline": 0.0,
+        "candidate": 1.0
+      },
+      {
+        "baseline": 0.0,
+        "candidate": 1.0
+      },
+      {
+        "baseline": 1.0,
+        "candidate": 1.0
+      }
+    ],
+    "winner": "candidate",
+    "reasons": [
+      "両案とも、保存と提出を別のボタンにし、操作後の状態が伝わる文言を示しています。Bは提出前の案内や確認画面の文言に触れ、実際に使う社員に試してもらう手順まで具体化しています。",
+      "両方とも、ボタン名と完了メッセージで下書き保存と提出を区別しています。Aは提出前の案内や確認画面の文言に触れ、実際の利用者が意図した操作を選べるか確かめる手順まで示しています。"
+    ],
+    "length": {
+      "baseline": 322,
+      "candidate": 844
+    }
+  }
+]
