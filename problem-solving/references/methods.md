@@ -23,4 +23,9 @@
 - **施策の比較。** 効果と工数の2軸で、実行可能な施策を大まかに絞る。重大なリスク、必須条件、依存関係で選択が変わるなら、費用や期待効果とあわせて比較する。見積もりで順位が変わる場合は条件を示す。 [ASQのImpact–Effort Matrix](https://asq.org/quality-resources/impact-effort-matrix)、[NASAの意思決定分析](https://www.nasa.gov/reference/6-8-decision-analysis/)
 - **実行後の見直し。** 反復する業務改善には、変更を試して同じ指標で確認し、続行・修正・撤回を決めるPDCAが合う。状況が変わり続けるときは、OODAのように観測と解釈を行動の結果で更新する。どちらでも、変化の要因を確かめたいなら比較の設計が必要。 [ASQの問題解決](https://asq.org/quality-resources/problem-solving)、[ASQのPDCA](https://asq.org/quality-resources/pdca-cycle)、[BoydのOODA図](https://media.defense.gov/2018/May/22/2001920668/-1/-1/0/B_0151_Boyd_Discourse_Winning_Losing.pdf#page=391)
 
-書籍の確認範囲は、Conn・McLeanが公開第1章と目次、安宅が出版社の目次と著者抜粋、内田が出版社の概要・目次と講演レポート。3冊とも書籍全文は未確認。
+## 会議で決める
+
+- 会議の前に、誰が何を決め、どの基準で選ぶかをそろえる。意見が割れたら、前提・比較基準・結論のどこが違うかを確かめる。
+- 決まったことは理由とともに残す。保留したことは、何が分かれば再び判断できるかを記す。次の作業ごとに担当者と期限を記録する。 [高松智史『コンサルが「最初の3年間」で学ぶコト』](https://www.socym.co.jp/book/1398)
+
+書籍の確認範囲は、Conn・McLeanが公開第1章と目次、安宅が出版社の目次と著者抜粋、内田が出版社の概要・目次と講演レポート、高松がKindle版の目次と代表節。いずれも書籍全文は未確認。
