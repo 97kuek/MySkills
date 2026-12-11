@@ -7,8 +7,9 @@
 | [research-advisor](research-advisor/SKILL.md) | 機械学習・AI研究で次の実験や主張を決める |
 | [scientific-slides](scientific-slides/SKILL.md) | 研究発表のスライドや図を構成・点検する |
 | [technical-explainer](technical-explainer/SKILL.md) | 技術の仕組み、変更、測定結果を読み手に伝える |
+| [ui-ux-design](ui-ux-design/SKILL.md) | 画面と操作の流れを設計し、利用者がつまずく理由を確かめる |
 
-各スキルの `SKILL.md` から必要な参考資料をたどれます。技術解説は [再テスト用の相談例](technical-explainer/evals/comparison.md) で確認できます。
+各スキルの `SKILL.md` から必要な参考資料をたどれます。
 
 ## スキルの改善
 
