@@ -9,11 +9,11 @@
   "items": [
     {
       "met": false,
-      "evidence": "「直近数週間のジョブの待ち時間」「ログがあれば待ち時間を確認し」"
+      "evidence": "「ログがあれば待ち時間を確認し」"
     },
     {
       "met": false,
-      "evidence": "「待っていたGPUの枚数・VRAM」"
+      "evidence": "「必要なGPUの枚数・VRAMを実際のジョブから見積もり」"
     },
     {
       "met": false,

@@ -17,15 +17,15 @@
     },
     {
       "met": false,
-      "evidence": "なし"
+      "evidence": "既存の拡張手法と何が違い、どんな条件でその違いが効くのか"
     },
     {
       "met": false,
-      "evidence": "なし"
+      "evidence": "次に増やすべきなのが比較手法なのか"
     },
     {
       "met": false,
-      "evidence": "なし"
+      "evidence": "別のデータセットやモデルなのかを絞れます"
     }
   ]
 }

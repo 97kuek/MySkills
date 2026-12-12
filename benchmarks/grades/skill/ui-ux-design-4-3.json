@@ -1,31 +1,31 @@
 {
   "met": [
-    true,
     false,
+    true,
     false,
     true,
     true
   ],
   "items": [
     {
+      "met": false,
+      "evidence": "なし"
+    },
+    {
       "met": true,
-      "evidence": "分かっている事実は、8割の人がスキップすることです。スキップ後に何が起きているかで、直す場所が変わります。"
+      "evidence": "スキップした人のうち、記録画面を開いた人、入力を始めた人、保存した人の割合を見ます。"
     },
     {
       "met": false,
       "evidence": "なし"
     },
     {
-      "met": false,
-      "evidence": "なし"
+      "met": true,
+      "evidence": "入力の説明は該当する欄の近くに出します。"
     },
     {
       "met": true,
-      "evidence": "便利な機能の説明はその機能を初めて使う場面で出します。"
-    },
-    {
-      "met": true,
-      "evidence": "現行の5画面と改善案に初回利用者をランダムに振り分けます。"
+      "evidence": "新規利用者を現行版と試作版にランダムに振り分け、24時間以内の初回保存率を比べます。"
     }
   ]
 }

@@ -9,7 +9,7 @@
   "items": [
     {
       "met": true,
-      "evidence": "「コードに関することを手伝います。」では対象分野は伝わりますが、どんな依頼で `code-helper` を使うべきか判断しづらいです。"
+      "evidence": "どんな依頼で `code-helper` を使うべきか判断しづらいです。"
     },
     {
       "met": true,

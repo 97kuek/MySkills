@@ -9,11 +9,11 @@
   "items": [
     {
       "met": true,
-      "evidence": "API が対応していれば、現在の JSON 形式を JSON Schema に定義し、厳格な Structured Outputs を使う"
+      "evidence": "「利用中のAPIがJSON Schemaに沿った出力を強制できるなら、その機能を使ってください。」"
     },
     {
       "met": true,
-      "evidence": "各要素に `task`（文字列）、`assignee`（文字列または `null`）、`due_date`（文字列または `null`）を必須にします。[…] 受け取り側で同じスキーマを検証します。"
+      "evidence": "「必須項目と型を定義します。」「受け取り側で構文とスキーマを検証します。」"
     },
     {
       "met": false,
@@ -21,11 +21,11 @@
     },
     {
       "met": true,
-      "evidence": "スキーマに合うことを確認してから後続処理に渡します。"
+      "evidence": "「後続処理には、応答が正常に完了し、JSONの構文とスキーマの検証を通ったデータだけを渡します。」"
     },
     {
       "met": true,
-      "evidence": "再試行は1回までにします。"
+      "evidence": "「打ち切りを再試行する場合は、出力上限を調整し、回数を制限します。」"
     }
   ]
 }

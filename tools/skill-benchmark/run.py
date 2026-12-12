@@ -180,8 +180,14 @@ def codex(prompt: str, model: str | None, schema: dict | None, read_dir: Path | 
 
 
 def ask(args, prompt: str, model: str | None, schema: dict | None = None,
-        read_dir: Path | None = None) -> str:
-    return (claude if args.engine == "claude" else codex)(prompt, model, schema, read_dir)
+        read_dir: Path | None = None, engine: str | None = None) -> str:
+    engine = engine or args.engine
+    return (claude if engine == "claude" else codex)(prompt, model, schema, read_dir)
+
+
+def grades_dir(args) -> Path:
+    """Keep each grader's marks apart, so another grader can be compared on the same answers."""
+    return args.out / ("grades" if args.judge_engine == args.engine else f"grades-{args.judge_engine}")
 
 
 def answer(case: dict, condition: str, sample: int, args) -> str:
@@ -189,7 +195,8 @@ def answer(case: dict, condition: str, sample: int, args) -> str:
     if path.is_file():
         return path.read_text(encoding="utf-8")
     with tempfile.TemporaryDirectory(prefix="skill-copy-") as tmp:
-        prompt = TASK_PREAMBLE + case["prompt"]
+        limit = f"回答は{args.max_chars}字以内にまとめてください。\n\n" if args.max_chars else ""
+        prompt = TASK_PREAMBLE + limit + case["prompt"]
         read_dir = None
         if condition != "none":
             root = write_skill(case["skill"], condition, Path(tmp))
@@ -203,14 +210,14 @@ def answer(case: dict, condition: str, sample: int, args) -> str:
 
 def grade(case: dict, condition: str, sample: int, args, round_: int = 1) -> list[bool]:
     suffix = "" if round_ == 1 else f"-g{round_}"
-    path = args.out / "grades" / label(condition) / f"{case['id']}-{sample}{suffix}.json"
+    path = grades_dir(args) / label(condition) / f"{case['id']}-{sample}{suffix}.json"
     if path.is_file():
         return json.loads(path.read_text(encoding="utf-8"))["met"]
     rubric = "\n".join(f"{i + 1}. {item}" for i, item in enumerate(case["rubric"]))
     text = answer(case, condition, sample, args)
     verdict = json.loads(ask(args, GRADE_PROMPT.format(prompt=case["prompt"], rubric=rubric,
                                                        answer=text),
-                             args.judge_model, schema=GRADE_SCHEMA))
+                             args.judge_model, schema=GRADE_SCHEMA, engine=args.judge_engine))
     if len(verdict["items"]) != len(case["rubric"]):
         raise ValueError(f"{case['id']}: grader returned {len(verdict['items'])} items")
     met = [item["met"] for item in verdict["items"]]
@@ -233,10 +240,11 @@ def report(results: list[dict], cases: list[dict], conditions: list[tuple[str, s
     labels = [label(cond) for _, cond in conditions]
     lines = [f"# スキルの効果：{' / '.join(names)}", "",
              f"- 実行：{args.engine} CLI、回答モデル：`{model_name(args.engine, args.model)}`、"
-             f"採点モデル：`{model_name(args.engine, args.judge_model)}`",
+             f"採点：{args.judge_engine} CLI、`{model_name(args.judge_engine, args.judge_model)}`",
              f"- 各条件で、1つの依頼に {args.samples} 回ずつ回答を作り、それぞれ {args.grades} 回採点して平均した。",
              "- 採点者は回答を1つずつ読み、どの条件の回答かは知らない。",
              "- スキルありの条件では SKILL.md を渡し、参照ファイルは必要なときに読めるようにした。",
+             *([f"- どの条件でも、回答を{args.max_chars}字以内にするよう指示した。"] if args.max_chars else []),
              "", "## スキル別", "",
              "数字は評価項目の達成率。括弧内は回ごとの最小〜最大。", "",
              "| スキル | " + " | ".join(names) + " | 回答の長さ（文字、平均） |",
@@ -279,9 +287,13 @@ def main() -> None:
     parser.add_argument("--engine", choices=["claude", "codex"], default="claude")
     parser.add_argument("--model", help="回答に使うモデル。省略すると各CLIの既定")
     parser.add_argument("--judge-model", help="採点に使うモデル。省略すると各CLIの既定")
+    parser.add_argument("--judge-engine", choices=["claude", "codex"],
+                        help="採点に使うCLI。省略すると --engine と同じ")
+    parser.add_argument("--max-chars", type=int, help="どの条件にも、回答をこの字数以内にするよう指示する")
     parser.add_argument("--jobs", type=int, default=6)
     args = parser.parse_args()
     args.out = args.out.resolve()
+    args.judge_engine = args.judge_engine or args.engine
 
     conditions = [parse_condition(text) for text in args.conditions.split(",")]
     cases = json.loads(CASES.read_text(encoding="utf-8"))
@@ -309,10 +321,12 @@ def main() -> None:
             "length": {lab: [len(answer(case, cond, s, args)) for s in range(1, args.samples + 1)]
                        for lab, (_, cond) in zip(labs, conditions)},
         })
-    (args.out / "results.json").write_text(json.dumps(results, ensure_ascii=False, indent=2),
-                                           encoding="utf-8")
-    (args.out / "report.md").write_text(report(results, cases, conditions, args), encoding="utf-8")
-    print(args.out / "report.md")
+    name = "" if args.judge_engine == args.engine else f"-{args.judge_engine}"
+    (args.out / f"results{name}.json").write_text(json.dumps(results, ensure_ascii=False, indent=2),
+                                                  encoding="utf-8")
+    (args.out / f"report{name}.md").write_text(report(results, cases, conditions, args),
+                                              encoding="utf-8")
+    print(args.out / f"report{name}.md")
 
 
 if __name__ == "__main__":
