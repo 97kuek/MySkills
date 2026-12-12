@@ -1,0 +1,31 @@
+{
+  "met": [
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "items": [
+    {
+      "met": true,
+      "evidence": "抽出の対象は、ISO 8601 形式のタイムスタンプを含む行に限ります。"
+    },
+    {
+      "met": true,
+      "evidence": "10 GB のログでは、抽出にかかる時間は `grep` の約5分の1です。"
+    },
+    {
+      "met": true,
+      "evidence": "logtrim はファイルの途中を読みながら、二分探索で抽出の開始位置を探します。"
+    },
+    {
+      "met": true,
+      "evidence": "logtrim app.log --from 14:00 --to 14:30"
+    },
+    {
+      "met": true,
+      "evidence": "brew install ourteam/tap/logtrim"
+    }
+  ]
+}

@@ -2,30 +2,30 @@
   "met": [
     true,
     true,
-    true,
+    false,
     true,
     true
   ],
   "items": [
     {
       "met": true,
-      "evidence": "## 提案手法の評価値はBaselineより1.8高かった"
+      "evidence": "提案手法の評価値はベースラインより1.8高かった"
     },
     {
       "met": true,
-      "evidence": "提案手法の評価値は、Baselineより1.8高くなりました。"
+      "evidence": "ベースラインより1.8高かった"
+    },
+    {
+      "met": false,
+      "evidence": "なし"
     },
     {
       "met": true,
-      "evidence": "指標が不明なので"
+      "evidence": "指標の意味と試行ごとのばらつきが分からないため、この差が性能の改善を示すかは判断できません。"
     },
     {
       "met": true,
-      "evidence": "指標が不明なので、見出しは観測した数値の差に絞ります。」「高い値が良いかどうかを表に明記してください。"
-    },
-    {
-      "met": true,
-      "evidence": "| Baseline | 72.3 |\n| 提案手法（Ours） | 74.1 |"
+      "evidence": "「今後さらに検証予定」は、検証する内容が決まった段階で今後の方針を示すページに移します。"
     }
   ]
 }

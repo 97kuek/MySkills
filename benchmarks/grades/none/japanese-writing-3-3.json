@@ -1,0 +1,31 @@
+{
+  "met": [
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "items": [
+    {
+      "met": true,
+      "evidence": "logtrimが対応するのは、タイムスタンプがISO 8601形式の行だけです。"
+    },
+    {
+      "met": true,
+      "evidence": "10 GBのログでは `grep` で探す場合の約5倍の速さで処理できます。"
+    },
+    {
+      "met": true,
+      "evidence": "ファイルの途中を読みながら二分探索で対象の時間帯を探す"
+    },
+    {
+      "met": true,
+      "evidence": "logtrim app.log --from 14:00 --to 14:30"
+    },
+    {
+      "met": true,
+      "evidence": "brew install ourteam/tap/logtrim"
+    }
+  ]
+}

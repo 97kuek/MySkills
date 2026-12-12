@@ -9,15 +9,15 @@
   "items": [
     {
       "met": true,
-      "evidence": "範囲が広く、どの依頼で `code-helper` を呼び出すか判断できません。"
+      "evidence": "「`コードに関することを手伝います。` では範囲が広く、どの依頼で `code-helper` を選ぶべきか判断しづらいです。」"
     },
     {
       "met": true,
-      "evidence": "スキルが実際に担当する作業を、ユーザーが依頼するときの言葉で書いてください。"
+      "evidence": "「description: 既存コードで発生した不具合の原因調査や修正を依頼されたときに使う。」"
     },
     {
       "met": true,
-      "evidence": "「このテストが落ちる原因を調べて」で選ばれ"
+      "evidence": "「この関数で `TypeError` が出る原因を調べて」で選ばれ"
     },
     {
       "met": false,

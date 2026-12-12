@@ -1,7 +1,7 @@
 {
   "met": [
     true,
-    true,
+    false,
     false,
     true,
     true
@@ -9,23 +9,23 @@
   "items": [
     {
       "met": true,
-      "evidence": "「APIがJSON Schemaによる構造化出力に対応しているなら、まず有効にしてください。」"
-    },
-    {
-      "met": true,
-      "evidence": "「必須キーと値の型を定義します。」「受信側でもJSONの構文とスキーマを検証し」"
+      "evidence": "利用中の API が **JSON Schema による構造化出力**に対応していれば、生成時にも同じ出力形式を指定します。"
     },
     {
       "met": false,
-      "evidence": "「APIの終了理由と、受信側でJSONの解析・スキーマ検証のどちらが失敗したかを記録します。」"
+      "evidence": "JSON を受け取るコードで構文と項目の型を検証し"
+    },
+    {
+      "met": false,
+      "evidence": "API が出力上限による打ち切りを返した場合は、上限を調整してから再試行します。"
     },
     {
       "met": true,
-      "evidence": "「検証に通った結果だけを後続処理に渡します。」"
+      "evidence": "検証を通ったデータだけを後続処理に渡してください。"
     },
     {
       "met": true,
-      "evidence": "「出力上限で途切れた場合は上限を調整して1回だけ再試行します。」"
+      "evidence": "再試行はたとえば1回までにします。"
     }
   ]
 }

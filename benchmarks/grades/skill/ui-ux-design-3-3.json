@@ -2,26 +2,26 @@
   "met": [
     true,
     true,
-    true,
+    false,
     true,
     false
   ],
   "items": [
     {
       "met": true,
-      "evidence": "「下書きに保存」か「経費申請を提出」に変えます。"
+      "evidence": "「下書きに保存」と「提出する」を別々のボタンにします。"
     },
     {
       "met": true,
-      "evidence": "提出ボタンの近くに「提出すると承認者に送られます」と表示します。"
+      "evidence": "「提出すると承認者に送られます」と提出ボタンの近くに表示します。"
+    },
+    {
+      "met": false,
+      "evidence": "なし"
     },
     {
       "met": true,
-      "evidence": "提出を主ボタン、下書き保存を副ボタンにします。"
-    },
-    {
-      "met": true,
-      "evidence": "「下書きに保存しました。あとで編集できます」「経費申請を提出しました」"
+      "evidence": "「下書きを保存しました」「経費申請を提出しました」"
     },
     {
       "met": false,

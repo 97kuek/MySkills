@@ -1,0 +1,31 @@
+{
+  "met": [
+    false,
+    true,
+    true,
+    true,
+    true
+  ],
+  "items": [
+    {
+      "met": false,
+      "evidence": "なし"
+    },
+    {
+      "met": true,
+      "evidence": "決済APIの障害により、決済が完了しない事象が発生しました。"
+    },
+    {
+      "met": true,
+      "evidence": "14時40分に証明書を更新し、14時47分に復旧を確認しました。"
+    },
+    {
+      "met": true,
+      "evidence": "決済APIの証明書の更新が漏れていました。"
+    },
+    {
+      "met": true,
+      "evidence": "再発防止策\n証明書の有効期限を監視する仕組みを導入します。"
+    }
+  ]
+}

@@ -1,31 +1,31 @@
 {
   "met": [
-    false,
-    false,
-    false,
     true,
-    true
+    true,
+    false,
+    false,
+    false
   ],
   "items": [
     {
-      "met": false,
-      "evidence": "「直近4週間を目安に、ジョブの実行準備が整ってから開始するまでの時間」"
-    },
-    {
-      "met": false,
-      "evidence": "「必要なGPU台数とメモリ容量、待機中にその構成を確保できたかを確認します」"
-    },
-    {
-      "met": false,
-      "evidence": "「予約や割り当てのルール、CPU・ストレージなどの制約を確認し、該当する原因を先に直す」"
+      "met": true,
+      "evidence": "実行可能になってから開始するまでの待ち時間を調べます。／次の繁忙期も同じ指標で確認する。"
     },
     {
       "met": true,
-      "evidence": "「税・設置費込みで300万円に収まるかを確認します」"
+      "evidence": "必要なGPU枚数とメモリ容量、その構成の空き状況を確認します。"
     },
     {
-      "met": true,
-      "evidence": "「研究計画から許容できる待ち時間を決め」／「運用の見直し後も続く見込みなら、300万円以内で待ちを減らせる最小構成を申請します」"
+      "met": false,
+      "evidence": "なし"
+    },
+    {
+      "met": false,
+      "evidence": "なし"
+    },
+    {
+      "met": false,
+      "evidence": "なし"
     }
   ]
 }

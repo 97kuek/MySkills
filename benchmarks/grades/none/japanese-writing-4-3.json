@@ -1,0 +1,31 @@
+{
+  "met": [
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "items": [
+    {
+      "met": true,
+      "evidence": "生成AIで書いた文章を読みやすく直すコツを紹介します。"
+    },
+    {
+      "met": true,
+      "evidence": "AIで資料やメールを書いている方なら、どなたでも参加できます。"
+    },
+    {
+      "met": true,
+      "evidence": "場所　3階の会議室B／Zoom"
+    },
+    {
+      "met": true,
+      "evidence": "リンクは当日Slackに貼ります"
+    },
+    {
+      "met": true,
+      "evidence": "資料は後日共有します。"
+    }
+  ]
+}
