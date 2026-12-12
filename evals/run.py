@@ -1,7 +1,7 @@
 """Measure how much a skill changes answers, by rubric grading over repeated samples.
 
 Example:
-    python3 tools/skill-benchmark/run.py --engine codex --out benchmarks \
+    python3 evals/run.py --engine codex --out evals/results \
         --conditions none,修正前=HEAD,修正後=WORKTREE
 
 A condition is `none` (no skill), `WORKTREE` (files on disk), a folder that holds skill
@@ -23,7 +23,7 @@ import subprocess
 import sys
 import tempfile
 
-REPO = Path(__file__).resolve().parents[2]
+REPO = Path(__file__).resolve().parents[1]
 SKILLS = REPO / "skills"
 CASES = Path(__file__).with_name("cases.json")
 TIMEOUT = 900
@@ -179,9 +179,29 @@ def codex_skill_table() -> str:
     return "skills.config=[" + ",".join(records) + "]"
 
 
-def codex(prompt: str, model: str | None, schema: dict | None, read_dir: Path | None) -> str:
+def codex_mcp_table(name: str | None) -> str:
+    """A Codex `mcp_servers` override with only the named server from the user's config, or none."""
+    if not name:
+        return "mcp_servers={}"
+    import tomllib
+    config = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex") / "config.toml"
+    server = tomllib.loads(config.read_text(encoding="utf-8")).get("mcp_servers", {}).get(name)
+    if not server:
+        raise RuntimeError(f"MCP server {name} is not registered in {config}; run its setup first")
+    def toml(value):
+        if isinstance(value, dict):
+            return "{" + ",".join(f"{json.dumps(k)}={toml(v)}" for k, v in value.items()) + "}"
+        if isinstance(value, list):
+            return "[" + ",".join(toml(v) for v in value) + "]"
+        return str(value).lower() if isinstance(value, bool) else json.dumps(value)
+    return f"mcp_servers={{{json.dumps(name)}={toml(server)}}}"
+
+
+def codex(prompt: str, model: str | None, schema: dict | None, read_dir: Path | None,
+          mcp: str | None = None, trace: Path | None = None) -> str:
     # Switch off this repo's skills so no condition can load them on its own.
     # The read-only sandbox still lets the model read the skill copy in read_dir.
+    # Only a skill's own MCP server (a case's "mcp") is turned on, and only with the skill.
     disabled = codex_skill_table()
     with tempfile.TemporaryDirectory(prefix="skill-benchmark-") as tmp:
         cwd = Path(tmp) / "work"
@@ -189,8 +209,8 @@ def codex(prompt: str, model: str | None, schema: dict | None, read_dir: Path | 
         last = Path(tmp) / "last.txt"
         command = [shutil.which("codex") or "codex", "exec", "--ephemeral", "--sandbox", "read-only",
                    "--skip-git-repo-check", "--disable", "hooks", "--disable", "plugins",
-                   "--disable", "apps", "-c", "mcp_servers={}", "-c", 'web_search="disabled"',
-                   "-c", 'approval_policy="never"', "-c", disabled, "-o", str(last)]
+                   "--disable", "apps", "-c", codex_mcp_table(mcp), "-c", 'web_search="disabled"',
+                   "-c", 'approval_policy="never"', "-c", disabled, "-o", str(last), "--json"]
         if model:
             command += ["-m", model]
         if schema:
@@ -200,13 +220,21 @@ def codex(prompt: str, model: str | None, schema: dict | None, read_dir: Path | 
                                 text=True, timeout=TIMEOUT, check=False)
         if result.returncode or not last.is_file():
             raise RuntimeError(result.stderr.strip()[-2000:])
+        if trace:  # every event of the run, to see which tools the answer used
+            trace.parent.mkdir(parents=True, exist_ok=True)
+            trace.write_text(result.stdout, encoding="utf-8")
         return last.read_text(encoding="utf-8")
 
 
 def ask(args, prompt: str, model: str | None, schema: dict | None = None,
-        read_dir: Path | None = None, engine: str | None = None) -> str:
+        read_dir: Path | None = None, engine: str | None = None, mcp: str | None = None,
+        trace: Path | None = None) -> str:
     engine = engine or args.engine
-    return (claude if engine == "claude" else codex)(prompt, model, schema, read_dir)
+    if engine == "claude":
+        if mcp:
+            raise RuntimeError("Cases with an MCP server can only be answered with --engine codex")
+        return claude(prompt, model, schema, read_dir)
+    return codex(prompt, model, schema, read_dir, mcp, trace)
 
 
 def grades_dir(args) -> Path:
@@ -219,22 +247,22 @@ def answer(case: dict, condition: str, sample: int, args) -> str:
     if path.is_file():
         return path.read_text(encoding="utf-8")
     with tempfile.TemporaryDirectory(prefix="skill-copy-") as tmp:
-        limit = f"回答は{args.max_chars}字以内にまとめてください。\n\n" if args.max_chars else ""
-        prompt = TASK_PREAMBLE + limit + case["prompt"]
+        prompt = TASK_PREAMBLE + case["prompt"]
         read_dir = None
+        mcp = None
         if condition != "none":
+            mcp = case.get("mcp")
             root = write_skill(case["skill"], condition, Path(tmp))
             prompt = skill_preamble(case["skill"], root) + "\n---\n\n" + prompt
             read_dir = Path(tmp)
-        text = ask(args, prompt, args.model, read_dir=read_dir)
+        text = ask(args, prompt, args.model, read_dir=read_dir, mcp=mcp, trace=path.with_suffix(".jsonl"))
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8")
     return text
 
 
-def grade(case: dict, condition: str, sample: int, args, round_: int = 1) -> list[bool]:
-    suffix = "" if round_ == 1 else f"-g{round_}"
-    path = grades_dir(args) / label(condition) / f"{case['id']}-{sample}{suffix}.json"
+def grade(case: dict, condition: str, sample: int, args) -> list[bool]:
+    path = grades_dir(args) / label(condition) / f"{case['id']}-{sample}.json"
     if path.is_file():
         return json.loads(path.read_text(encoding="utf-8"))["met"]
     rubric = "\n".join(f"{i + 1}. {item}" for i, item in enumerate(case["rubric"]))
@@ -265,10 +293,9 @@ def report(results: list[dict], cases: list[dict], conditions: list[tuple[str, s
     lines = [f"# スキルの効果：{' / '.join(names)}", "",
              f"- 実行：{args.engine} CLI、回答モデル：`{model_name(args.engine, args.model)}`、"
              f"採点：{args.judge_engine} CLI、`{model_name(args.judge_engine, args.judge_model)}`",
-             f"- 各条件で、1つの依頼に {args.samples} 回ずつ回答を作り、それぞれ {args.grades} 回採点して平均した。",
+             f"- 各条件で、1つの依頼に {args.samples} 回ずつ回答を作り、それぞれ1回採点した。",
              "- 採点者は回答を1つずつ読み、どの条件の回答かは知らない。",
              "- スキルありの条件では SKILL.md を渡し、参照ファイルは必要なときに読めるようにした。",
-             *([f"- どの条件でも、回答を{args.max_chars}字以内にするよう指示した。"] if args.max_chars else []),
              "", "## スキル別", "",
              "数字は評価項目の達成率。括弧内は回ごとの最小〜最大。", "",
              "| スキル | " + " | ".join(names) + " | 回答の長さ（文字、平均） |",
@@ -314,14 +341,12 @@ def main() -> None:
     parser.add_argument("--conditions", default="none,WORKTREE")
     parser.add_argument("--skills", help="カンマ区切り。省略するとすべて")
     parser.add_argument("--samples", type=int, default=3, help="1つの依頼に回答を作る回数")
-    parser.add_argument("--grades", type=int, default=1, help="1つの回答を採点する回数（平均を使う）")
-    parser.add_argument("--out", type=Path, default=REPO / "benchmarks")
-    parser.add_argument("--engine", choices=["claude", "codex"], default="claude")
+    parser.add_argument("--out", type=Path, default=REPO / "evals" / "results")
+    parser.add_argument("--engine", choices=["claude", "codex"], default="codex")
     parser.add_argument("--model", help="回答に使うモデル。省略すると各CLIの既定")
     parser.add_argument("--judge-model", help="採点に使うモデル。省略すると各CLIの既定")
     parser.add_argument("--judge-engine", choices=["claude", "codex"],
                         help="採点に使うCLI。省略すると --engine と同じ")
-    parser.add_argument("--max-chars", type=int, help="どの条件にも、回答をこの字数以内にするよう指示する")
     parser.add_argument("--jobs", type=int, default=6)
     args = parser.parse_args()
     args.out = args.out.resolve()
@@ -336,13 +361,8 @@ def main() -> None:
     with ThreadPoolExecutor(args.jobs) as pool:
         # Answers first, so no grader waits on an answer another thread is writing.
         list(pool.map(lambda job: answer(*job, args), jobs))
-        grade_jobs = [(*job, r) for job in jobs for r in range(1, args.grades + 1)]
-        grades = list(pool.map(lambda job: grade(*job[:3], args, job[3]), grade_jobs))
-    # Average the grading rounds, so each mark is the share of rounds that found it met.
-    met = {}
-    for (case, cond, s, _), g in zip(grade_jobs, grades):
-        met.setdefault((case["id"], label(cond), s), []).append(g)
-    met = {key: [sum(col) / len(col) for col in zip(*rounds)] for key, rounds in met.items()}
+        grades = list(pool.map(lambda job: grade(*job, args), jobs))
+    met = {(case["id"], label(cond), s): g for (case, cond, s), g in zip(jobs, grades)}
     results = []
     for case in cases:
         labs = [label(cond) for _, cond in conditions]

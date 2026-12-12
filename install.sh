@@ -34,6 +34,9 @@ fi
 # Claude Code settings.
 link "$REPO/claude/settings.json" "$HOME/.claude/settings.json"
 
+# Codex hooks.
+link "$REPO/codex/hooks.json" "$HOME/.codex/hooks.json"
+
 # Work account (~/.claude-neoai) shares the personal instructions and settings.
 if [ -d "$HOME/.claude-neoai" ]; then
   link "$HOME/.claude/CLAUDE.md" "$HOME/.claude-neoai/CLAUDE.md"

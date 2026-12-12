@@ -1,8 +1,8 @@
 """Write rubrics for benchmark cases without showing the grader-writer any skill.
 
 Example:
-    python3 tools/skill-benchmark/rubric.py --engine codex          # cases with no rubric
-    python3 tools/skill-benchmark/rubric.py --engine codex --all    # rewrite every rubric
+    python3 evals/rubric.py --engine codex          # cases with no rubric
+    python3 evals/rubric.py --engine codex --all    # rewrite every rubric
 
 The model sees only the request, so the rubric cannot lean toward what a skill says.
 """

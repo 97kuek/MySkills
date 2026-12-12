@@ -15,7 +15,6 @@
       "Bash(git fetch *)",
       "Bash(git pull *)",
       "Bash(git merge *)",
-      "Bash(git commit *)",
       "Bash(git ls-tree *)",
       "Bash(gh pr *)",
       "Bash(gh run *)",
@@ -53,6 +52,7 @@
       "Read(**/.env.test)"
     ],
     "ask": [
+      "Bash(git commit *)",
       "Bash(git push *)",
       "Bash(git reset --hard *)",
       "Bash(git clean *)",
@@ -103,6 +103,15 @@
             "timeout": 3
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 /Users/keitaro/Desktop/MyHarness/hooks/japanese-reply.py",
+            "timeout": 5
+          }
+        ]
       }
     ],
     "StopFailure": [
@@ -123,6 +132,18 @@
             "type": "command",
             "command": "[ -x ~/.cargo/bin/taskfolio ] && ~/.cargo/bin/taskfolio hook-status claude || true",
             "timeout": 3
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 /Users/keitaro/Desktop/MyHarness/hooks/guard.py",
+            "timeout": 5
           }
         ]
       }
