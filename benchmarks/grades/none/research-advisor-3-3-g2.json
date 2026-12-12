@@ -1,0 +1,31 @@
+{
+  "met": [
+    true,
+    true,
+    true,
+    false,
+    false
+  ],
+  "items": [
+    {
+      "met": true,
+      "evidence": "モデル・プロンプト・ツール・実行予算を揃え、メモリの有無だけを切り替えた比較"
+    },
+    {
+      "met": true,
+      "evidence": "同じタスクを両条件で評価したなら"
+    },
+    {
+      "met": true,
+      "evidence": "「メモリありでだけ成功した件数」と「メモリなしでだけ成功した件数」を確認すると、対応のある比較で差の不確かさを評価できます。"
+    },
+    {
+      "met": false,
+      "evidence": "なし"
+    },
+    {
+      "met": false,
+      "evidence": "なし"
+    }
+  ]
+}

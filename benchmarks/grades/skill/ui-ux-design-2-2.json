@@ -1,0 +1,31 @@
+{
+  "met": [
+    true,
+    true,
+    true,
+    false,
+    true
+  ],
+  "items": [
+    {
+      "met": true,
+      "evidence": "カートで送料と支払総額の目安を出し"
+    },
+    {
+      "met": true,
+      "evidence": "地域で変わるなら、送料の範囲を示し、郵便番号で見積もれるようにします。"
+    },
+    {
+      "met": true,
+      "evidence": "送料が一律なら、商品小計・送料・合計を並べます。"
+    },
+    {
+      "met": false,
+      "evidence": "なし"
+    },
+    {
+      "met": true,
+      "evidence": "公開時にA/Bテストができるなら、**カート到達者の注文完了率**を主指標にし"
+    }
+  ]
+}

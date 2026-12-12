@@ -1,0 +1,31 @@
+{
+  "met": [
+    true,
+    true,
+    false,
+    false,
+    false
+  ],
+  "items": [
+    {
+      "met": true,
+      "evidence": "「投入から実行開始までの待ち時間」を平常時と繁忙期で見比べ"
+    },
+    {
+      "met": true,
+      "evidence": "「空いているGPUがあっても、特定のジョブが始められない」「必要なVRAMやGPUの同時使用枚数、ジョブの割り当てを確認する」"
+    },
+    {
+      "met": false,
+      "evidence": "なし"
+    },
+    {
+      "met": false,
+      "evidence": "なし"
+    },
+    {
+      "met": false,
+      "evidence": "なし"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "met": [
+    true,
+    true,
+    false,
+    true,
+    true
+  ],
+  "items": [
+    {
+      "met": true,
+      "evidence": "APIが対応していれば、JSON Schemaを指定した構造化出力を使い"
+    },
+    {
+      "met": true,
+      "evidence": "後続処理が現在期待しているキー・型・必須項目をスキーマにします。」「JSONをパースしてスキーマを検証します。"
+    },
+    {
+      "met": false,
+      "evidence": "なし"
+    },
+    {
+      "met": true,
+      "evidence": "検証に通った結果だけ後続処理に渡す。"
+    },
+    {
+      "met": true,
+      "evidence": "出力上限による途中切れは、上限を調整できる場合に回数を決めて再試行します。"
+    }
+  ]
+}

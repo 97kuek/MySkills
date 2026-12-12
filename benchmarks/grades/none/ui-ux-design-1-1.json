@@ -1,0 +1,31 @@
+{
+  "met": [
+    false,
+    true,
+    true,
+    true,
+    false
+  ],
+  "items": [
+    {
+      "met": false,
+      "evidence": "なし"
+    },
+    {
+      "met": true,
+      "evidence": "残りは必要になった時点で入力してもらう案"
+    },
+    {
+      "met": true,
+      "evidence": "ハイフンの有無はどちらも受け付ける"
+    },
+    {
+      "met": true,
+      "evidence": "再送信時に入力済みの内容を保持する"
+    },
+    {
+      "met": false,
+      "evidence": "離脱率60%を算出したときと同じ分母で登録完了率を比較"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "met": [
+    true,
+    true,
+    false,
+    true,
+    false
+  ],
+  "items": [
+    {
+      "met": true,
+      "evidence": "「`fib(5)` は、`fib(4)` と `fib(3)` の答えを足します」／「先に `fib(4)` を求める途中で、関数は `fib(3)` を計算します」"
+    },
+    {
+      "met": true,
+      "evidence": "「関数が一度出した答えを番号ごとに保存し、次に同じ番号で呼ばれたときは、保存した答えをそのまま返します」"
+    },
+    {
+      "met": false,
+      "evidence": "なし"
+    },
+    {
+      "met": true,
+      "evidence": "「`lru_cache` はその答えの `2` を保存します」／「今度は `lru_cache` が保存していた `2` をすぐに返します」"
+    },
+    {
+      "met": false,
+      "evidence": "なし"
+    }
+  ]
+}

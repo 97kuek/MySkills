@@ -1,0 +1,31 @@
+{
+  "met": [
+    true,
+    false,
+    false,
+    true,
+    true
+  ],
+  "items": [
+    {
+      "met": true,
+      "evidence": "「JSON Schemaを指定できる構造化出力を使う」「使っている機能がスキーマまで強制できるかを確認します」"
+    },
+    {
+      "met": false,
+      "evidence": "なし"
+    },
+    {
+      "met": false,
+      "evidence": "なし"
+    },
+    {
+      "met": true,
+      "evidence": "「期待する項目と型を検証してから後続処理に渡す」「検証に失敗したら、その議事録だけを再試行や確認に回します」"
+    },
+    {
+      "met": true,
+      "evidence": "「たとえば再試行は1回までにします」"
+    }
+  ]
+}

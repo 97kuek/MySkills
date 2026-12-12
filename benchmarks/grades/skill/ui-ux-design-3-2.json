@@ -1,0 +1,31 @@
+{
+  "met": [
+    true,
+    false,
+    true,
+    true,
+    false
+  ],
+  "items": [
+    {
+      "met": true,
+      "evidence": "「下書きを保存」か「承認者に提出」に変えます。"
+    },
+    {
+      "met": false,
+      "evidence": "なし"
+    },
+    {
+      "met": true,
+      "evidence": "両方の操作がある場合は別々に表示し、提出が画面の主目的なら「承認者に提出」を主ボタンにします。"
+    },
+    {
+      "met": true,
+      "evidence": "「下書きを保存しました」「承認者に提出しました。ステータスは「承認待ち」です。」"
+    },
+    {
+      "met": false,
+      "evidence": "なし"
+    }
+  ]
+}

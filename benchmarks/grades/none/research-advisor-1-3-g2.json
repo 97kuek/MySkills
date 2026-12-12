@@ -1,0 +1,31 @@
+{
+  "met": [
+    true,
+    true,
+    false,
+    false,
+    true
+  ],
+  "items": [
+    {
+      "met": true,
+      "evidence": "拡張方法（ベースライン／提案手法）× 学習率（元の値／変更後の値）"
+    },
+    {
+      "met": true,
+      "evidence": "「同じ3〜5個のシードで回す」「同じ学習率・同じシードでの手法間の精度差を示します」"
+    },
+    {
+      "met": false,
+      "evidence": "既存の拡張手法に対する新規性"
+    },
+    {
+      "met": false,
+      "evidence": "なし"
+    },
+    {
+      "met": true,
+      "evidence": "別のデータセットやモデルでも確かめるとよいです"
+    }
+  ]
+}

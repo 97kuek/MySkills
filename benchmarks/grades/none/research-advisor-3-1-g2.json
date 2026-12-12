@@ -1,0 +1,31 @@
+{
+  "met": [
+    true,
+    true,
+    true,
+    false,
+    false
+  ],
+  "items": [
+    {
+      "met": true,
+      "evidence": "「同じタスク、モデル、評価方法、実行予算で、メモリの有無だけを切り替えた比較」"
+    },
+    {
+      "met": true,
+      "evidence": "「同じタスクでメモリを有効にすると成功・失敗がどう変わったかを見ます」"
+    },
+    {
+      "met": true,
+      "evidence": "「何件を評価したか」「差の信頼区間を見積もると、12ポイント増をどこまで信頼できるか判断できます」"
+    },
+    {
+      "met": false,
+      "evidence": "なし"
+    },
+    {
+      "met": false,
+      "evidence": "なし"
+    }
+  ]
+}

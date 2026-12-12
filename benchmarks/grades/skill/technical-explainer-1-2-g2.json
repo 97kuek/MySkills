@@ -1,0 +1,31 @@
+{
+  "met": [
+    true,
+    true,
+    true,
+    true,
+    false
+  ],
+  "items": [
+    {
+      "met": true,
+      "evidence": "「`fib(4)` を求めます。その途中で `fib(3)` が必要」／「`fib(5)` を求めるために `fib(3)` がもう一度必要」"
+    },
+    {
+      "met": true,
+      "evidence": "「同じ番号を求められたときに保存済みの答えを返せる」"
+    },
+    {
+      "met": true,
+      "evidence": "「保存済みの `2` を返し、`fib(3)` を求めるための一連の計算を省きます」"
+    },
+    {
+      "met": true,
+      "evidence": "「`fib(3)` を計算し、答えの `2` を保存します」／「`fib(5)` を求めるために `fib(3)` がもう一度必要になります。ここで Python は保存済みの `2` を返し」"
+    },
+    {
+      "met": false,
+      "evidence": "なし"
+    }
+  ]
+}

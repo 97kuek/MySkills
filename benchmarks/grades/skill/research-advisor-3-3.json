@@ -1,0 +1,31 @@
+{
+  "met": [
+    false,
+    true,
+    true,
+    false,
+    true
+  ],
+  "items": [
+    {
+      "met": false,
+      "evidence": "「関連する履歴だけを使えなくした対照」"
+    },
+    {
+      "met": true,
+      "evidence": "「同じ課題で走らせます」"
+    },
+    {
+      "met": true,
+      "evidence": "「評価件数と試行回数は十分か」「課題の対応を保ったまま成功率差の区間を見積もります」"
+    },
+    {
+      "met": false,
+      "evidence": "なし"
+    },
+    {
+      "met": true,
+      "evidence": "「メモリに正解や、本来参照できない別試行の情報が入っていないか」"
+    }
+  ]
+}

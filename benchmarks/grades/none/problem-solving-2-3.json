@@ -1,0 +1,31 @@
+{
+  "met": [
+    true,
+    true,
+    false,
+    false,
+    true
+  ],
+  "items": [
+    {
+      "met": true,
+      "evidence": "今月が途中なら、たとえば今月1〜10日と前月1〜10日を、キャンセルや返品の扱いをそろえて比べます。"
+    },
+    {
+      "met": true,
+      "evidence": "Google Analyticsだけで落ちていれば、まず日別の購入件数を突き合わせて、計測漏れが起きていないかを調べる"
+    },
+    {
+      "met": false,
+      "evidence": "なし"
+    },
+    {
+      "met": false,
+      "evidence": "なし"
+    },
+    {
+      "met": true,
+      "evidence": "モバイルの決済で離脱が増え、エラーが再現するなら、決済を優先して直す"
+    }
+  ]
+}

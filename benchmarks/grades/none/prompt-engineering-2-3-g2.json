@@ -1,0 +1,31 @@
+{
+  "met": [
+    true,
+    true,
+    false,
+    true,
+    true
+  ],
+  "items": [
+    {
+      "met": true,
+      "evidence": "APIが対応していれば、JSON Schemaに沿って出力する機能（Structured Outputsなど）を使う"
+    },
+    {
+      "met": true,
+      "evidence": "必須キーや値の型まで保証する機能を選んでください。／受け取り側では、応答が完了したことを確認してから、JSONのパースとスキーマ検証を行います。"
+    },
+    {
+      "met": false,
+      "evidence": "なし"
+    },
+    {
+      "met": true,
+      "evidence": "失敗した応答は後続処理に渡さず、抽出エラーとして扱います。"
+    },
+    {
+      "met": true,
+      "evidence": "検証エラーを添えて１回だけ再生成し、それでも失敗したら抽出エラーを返します。"
+    }
+  ]
+}

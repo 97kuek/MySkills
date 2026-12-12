@@ -1,0 +1,31 @@
+{
+  "met": [
+    true,
+    true,
+    true,
+    false,
+    false
+  ],
+  "items": [
+    {
+      "met": true,
+      "evidence": "「まだ試していない社内文書で新旧を比較する」「同じ文書を同じモデル・設定で要約し」"
+    },
+    {
+      "met": true,
+      "evidence": "「本番でよく使う文書と、長文や決定事項のない議事録など、指定が裏目に出そうな文書を選びます」"
+    },
+    {
+      "met": true,
+      "evidence": "「原文と照らし合わせます」「文字数制限で重要な条件が落ちていないか」"
+    },
+    {
+      "met": false,
+      "evidence": "なし"
+    },
+    {
+      "met": false,
+      "evidence": "なし"
+    }
+  ]
+}

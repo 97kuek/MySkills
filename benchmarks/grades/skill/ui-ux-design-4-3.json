@@ -1,0 +1,31 @@
+{
+  "met": [
+    true,
+    false,
+    false,
+    true,
+    true
+  ],
+  "items": [
+    {
+      "met": true,
+      "evidence": "分かっている事実は、8割の人がスキップすることです。スキップ後に何が起きているかで、直す場所が変わります。"
+    },
+    {
+      "met": false,
+      "evidence": "なし"
+    },
+    {
+      "met": false,
+      "evidence": "なし"
+    },
+    {
+      "met": true,
+      "evidence": "便利な機能の説明はその機能を初めて使う場面で出します。"
+    },
+    {
+      "met": true,
+      "evidence": "現行の5画面と改善案に初回利用者をランダムに振り分けます。"
+    }
+  ]
+}

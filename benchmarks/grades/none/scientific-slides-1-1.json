@@ -1,0 +1,31 @@
+{
+  "met": [
+    true,
+    true,
+    false,
+    true,
+    true
+  ],
+  "items": [
+    {
+      "met": true,
+      "evidence": "「LoRAによる変化は、比較条件によってどの程度異なるか」"
+    },
+    {
+      "met": true,
+      "evidence": "「モデル間の比較なら各モデルの適用前後」"
+    },
+    {
+      "met": false,
+      "evidence": "なし"
+    },
+    {
+      "met": true,
+      "evidence": "「実例では重要情報の欠落や原文との整合性を見る」"
+    },
+    {
+      "met": true,
+      "evidence": "「定量結果と要約例に計5分を取ります」「2 | 1:20 | 日本語要約には、重要な情報を残しながら文章を短くする必要がある」"
+    }
+  ]
+}

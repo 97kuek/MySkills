@@ -1,0 +1,31 @@
+{
+  "met": [
+    true,
+    true,
+    false,
+    false,
+    true
+  ],
+  "items": [
+    {
+      "met": true,
+      "evidence": "「`description` が広すぎて、どんな依頼で `code-helper` を使うべきか判断しづらいです。」"
+    },
+    {
+      "met": true,
+      "evidence": "「コードの実装、レビュー、バグ調査を支援する。」"
+    },
+    {
+      "met": false,
+      "evidence": "なし"
+    },
+    {
+      "met": false,
+      "evidence": "なし"
+    },
+    {
+      "met": true,
+      "evidence": "「この例の作業範囲は仮定です。実際に対応する作業に合わせて調整してください。」"
+    }
+  ]
+}

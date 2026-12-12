@@ -1,0 +1,31 @@
+{
+  "met": [
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "items": [
+    {
+      "met": true,
+      "evidence": "提案手法の測定値は Baseline より 1.8 高かった"
+    },
+    {
+      "met": true,
+      "evidence": "Baseline より 1.8 高かった"
+    },
+    {
+      "met": true,
+      "evidence": "「測定値」は仮の列名です。指標名と単位が分かれば表に明記してください。"
+    },
+    {
+      "met": true,
+      "evidence": "指標の良し悪しを判断できる情報がないため、観測された差に絞りました。"
+    },
+    {
+      "met": true,
+      "evidence": "「今後さらに検証予定」は、何を検証するかを具体化して「今後の課題」に置く案です。"
+    }
+  ]
+}

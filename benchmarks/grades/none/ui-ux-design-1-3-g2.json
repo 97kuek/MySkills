@@ -1,0 +1,31 @@
+{
+  "met": [
+    false,
+    true,
+    false,
+    true,
+    false
+  ],
+  "items": [
+    {
+      "met": false,
+      "evidence": "なし"
+    },
+    {
+      "met": true,
+      "evidence": "残りの項目は利用目的が生じた時点で求めます。"
+    },
+    {
+      "met": false,
+      "evidence": "なし"
+    },
+    {
+      "met": true,
+      "evidence": "他の欄に入力済みの内容は保持します。"
+    },
+    {
+      "met": false,
+      "evidence": "フォーム表示から登録完了までの割合を主指標にし"
+    }
+  ]
+}

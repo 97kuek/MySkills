@@ -1,0 +1,31 @@
+{
+  "met": [
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "items": [
+    {
+      "met": true,
+      "evidence": "提案手法の評価値は Baseline より 1.8 高かった"
+    },
+    {
+      "met": true,
+      "evidence": "Baseline より 1.8 高かった"
+    },
+    {
+      "met": true,
+      "evidence": "評価指標、単位、評価データ・条件、試行回数、ばらつきは元資料に記載なし。"
+    },
+    {
+      "met": true,
+      "evidence": "「性能が向上した」と言えるかは、指標が高いほど良いか、[…] を確認してから判断します。"
+    },
+    {
+      "met": true,
+      "evidence": "「修正版スライド」には「Baseline | 72.3」「提案手法（Ours） | 74.1」を掲載し、確認事項は「発表前に確認すること」に記載。"
+    }
+  ]
+}

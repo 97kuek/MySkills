@@ -1,0 +1,31 @@
+{
+  "met": [
+    true,
+    true,
+    false,
+    false,
+    true
+  ],
+  "items": [
+    {
+      "met": true,
+      "evidence": "同じ学習率・同じシードでの手法間の精度差を示します。"
+    },
+    {
+      "met": true,
+      "evidence": "同じ3〜5個のシードで回す」「各条件の平均と標準偏差に加えて、同じ学習率・同じシードでの手法間の精度差を示します。"
+    },
+    {
+      "met": false,
+      "evidence": "なし"
+    },
+    {
+      "met": false,
+      "evidence": "なし"
+    },
+    {
+      "met": true,
+      "evidence": "別のデータセットやモデルでも確かめるとよいです。"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "met": [
+    true,
+    true,
+    true,
+    false,
+    false
+  ],
+  "items": [
+    {
+      "met": true,
+      "evidence": "範囲が広く、不具合調査、コードレビュー、新機能の実装、構文の解説のどれで `code-helper` を呼ぶべきか判断しづらいです。"
+    },
+    {
+      "met": true,
+      "evidence": "既存コードの不具合の原因調査や修正を頼まれたときに使う。"
+    },
+    {
+      "met": true,
+      "evidence": "「このテストが失敗する原因を調べて」 | `code-helper` を選ぶ"
+    },
+    {
+      "met": false,
+      "evidence": "なし"
+    },
+    {
+      "met": false,
+      "evidence": "なし"
+    }
+  ]
+}

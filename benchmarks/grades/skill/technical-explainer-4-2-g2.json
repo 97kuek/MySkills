@@ -1,0 +1,31 @@
+{
+  "met": [
+    true,
+    false,
+    false,
+    true,
+    true
+  ],
+  "items": [
+    {
+      "met": true,
+      "evidence": "顧客名に索引を付けると、データベースは名前から該当する顧客情報にたどり着けます。"
+    },
+    {
+      "met": false,
+      "evidence": "なし"
+    },
+    {
+      "met": false,
+      "evidence": "なし"
+    },
+    {
+      "met": true,
+      "evidence": "次の検索で見つけられるように顧客名と保存先を索引に追加します。"
+    },
+    {
+      "met": true,
+      "evidence": "登録が少し遅くなったのは、データを保存するたびに索引も更新するようになったためです。"
+    }
+  ]
+}

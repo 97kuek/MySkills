@@ -1,17 +1,20 @@
-"""Compare answers with and without a skill, judged blind by another model.
+"""Measure how much a skill changes answers, by rubric grading over repeated samples.
 
 Example:
-    python3 tools/skill-benchmark/run.py --conditions none,WORKTREE --out benchmarks
-    python3 tools/skill-benchmark/run.py --conditions HEAD,WORKTREE --out /tmp/rewrite-check
+    python3 tools/skill-benchmark/run.py --engine codex --out benchmarks \
+        --conditions none,修正前=HEAD,修正後=WORKTREE
 
-A condition is `none` (no skill), `WORKTREE` (files on disk) or a git ref.
-The first condition is the baseline and the second is the candidate.
+A condition is `none` (no skill), `WORKTREE` (files on disk), a folder that holds skill
+folders, or a git ref, optionally prefixed with a display name (`name=condition`). Every condition answers every case
+`--samples` times, and each answer is graded alone against the case's rubric, so the
+grader never sees which condition wrote it.
 """
 
 from __future__ import annotations
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
+from functools import lru_cache
 import json
 import os
 from pathlib import Path
@@ -22,33 +25,30 @@ import tempfile
 
 REPO = Path(__file__).resolve().parents[2]
 CASES = Path(__file__).with_name("cases.json")
-TIMEOUT = 600
+TIMEOUT = 900
 
-JUDGE_SCHEMA = {
+GRADE_SCHEMA = {
     "type": "object",
     "properties": {
         "items": {
             "type": "array",
             "items": {
                 "type": "object",
-                "properties": {"A": {"type": "boolean"}, "B": {"type": "boolean"}},
-                "required": ["A", "B"],
+                "properties": {"met": {"type": "boolean"}, "evidence": {"type": "string"}},
+                "required": ["met", "evidence"],
                 "additionalProperties": False,
             },
         },
-        "preferred": {"type": "string", "enum": ["A", "B", "tie"]},
-        "reason": {"type": "string"},
     },
-    "required": ["items", "preferred", "reason"],
+    "required": ["items"],
     "additionalProperties": False,
 }
 
-JUDGE_PROMPT = """あなたは回答の評価者です。依頼に対する2つの回答AとBを読み、評価項目ごとに満たしているかを判定してください。
+GRADE_PROMPT = """あなたは回答の採点者です。依頼に対する回答を読み、評価項目ごとに満たしているかを判定してください。
 
-- 項目を満たしているかは、回答に書かれている内容だけで判断する。言い回しが違っても、同じ内容があれば満たしているとする。
-- 回答の長さや見た目の整い方では判断しない。
-- preferred は、依頼者にとってどちらが役に立つかで選ぶ。差がほとんどなければ tie にする。
-- reason は日本語で2文以内。
+- 回答に書かれている内容だけで判断する。言い回しが違っても、同じ内容があれば満たしているとする。
+- 回答の長さ、丁寧さ、見た目の整い方は判定に使わない。
+- evidence には、判定の根拠になった回答の箇所を短く引用する。該当がなければ「なし」と書く。
 - items は評価項目と同じ順番、同じ数で返す。
 
 ## 依頼
@@ -57,17 +57,20 @@ JUDGE_PROMPT = """あなたは回答の評価者です。依頼に対する2つ�
 ## 評価項目
 {rubric}
 
-## 回答A
-{a}
-
-## 回答B
-{b}
+## 回答
+{answer}
 """
 
-SKILL_PREAMBLE = (
-    "以下はスキル「{name}」の内容です。ユーザーの依頼はこのスキルの対象なので、"
-    "スキルの指示に従って回答してください。参照ファイルの内容も含めています。\n\n"
-)
+# Both conditions get the same framing, so the only difference is the skill.
+TASK_PREAMBLE = "これはチャットでの相談です。作業フォルダは空なので、依頼文の情報だけで答えてください。\n\n"
+
+SKILL_PREAMBLE = """以下はスキル「{name}」の SKILL.md です。ユーザーの依頼はこのスキルの対象なので、スキルの指示に従って回答してください。
+SKILL.md が参照するファイルは {root} にあります。必要なときだけ読んでください。
+
+<file path="{name}/SKILL.md">
+{body}
+</file>
+"""
 
 
 def git(*args: str) -> str:
@@ -75,57 +78,67 @@ def git(*args: str) -> str:
                           check=True).stdout
 
 
-def skill_text(skill: str, condition: str) -> str | None:
-    if condition == "none":
-        return None
-    if condition == "WORKTREE":
-        files = [p.relative_to(REPO).as_posix() for p in sorted((REPO / skill).rglob("*.md"))]
-        read = lambda path: (REPO / path).read_text(encoding="utf-8")
-    else:
-        files = [p for p in git("ls-tree", "-r", "--name-only", condition, skill).split()
-                 if p.endswith(".md")]
-        read = lambda path: git("show", f"{condition}:{path}")
-    files.sort(key=lambda path: (not path.endswith("SKILL.md"), path))
-    body = "".join(f'<file path="{path}">\n{read(path)}\n</file>\n\n' for path in files)
-    return SKILL_PREAMBLE.format(name=skill) + body
+def parse_condition(text: str) -> tuple[str, str]:
+    """Return (display name, condition) from `name=condition` or a bare condition."""
+    if "=" in text:
+        name, condition = text.split("=", 1)
+        return name, condition
+    return {"none": "スキルなし", "WORKTREE": "スキルあり"}.get(text, text), text
 
 
+@lru_cache
 def label(condition: str) -> str:
     """Directory name for a condition's answers."""
     if condition == "none":
         return "none"
     if condition == "WORKTREE":
         return "skill"
+    if Path(condition).is_dir():
+        return Path(condition).name
     return git("rev-parse", "--short", condition).strip()
 
 
-def default_model(engine: str) -> str:
-    """Name the model a CLI uses when --model is omitted, for the report."""
+def write_skill(skill: str, condition: str, dest: Path) -> Path:
+    """Copy a skill as it is in `condition` into dest and return its folder."""
+    root = dest / skill
+    if condition == "WORKTREE" or Path(condition).is_dir():
+        shutil.copytree((REPO if condition == "WORKTREE" else Path(condition)) / skill, root)
+        return root
+    for path in git("ls-tree", "-r", "--name-only", condition, skill).split():
+        target = dest / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(git("show", f"{condition}:{path}"), encoding="utf-8")
+    return root
+
+
+def skill_preamble(skill: str, root: Path) -> str:
+    return SKILL_PREAMBLE.format(name=skill, root=root,
+                                 body=(root / "SKILL.md").read_text(encoding="utf-8").strip())
+
+
+def model_name(engine: str, model: str | None) -> str:
+    """Name the model and, for Codex, the reasoning effort from its config, for the report."""
     if engine == "codex":
         import tomllib
         config = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex") / "config.toml"
-        if config.is_file():
-            settings = tomllib.loads(config.read_text(encoding="utf-8"))
-            if settings.get("model"):
-                effort = settings.get("model_reasoning_effort")
-                return settings["model"] + (f", {effort}" if effort else "")
-    return "既定"
+        settings = tomllib.loads(config.read_text(encoding="utf-8")) if config.is_file() else {}
+        model = model or settings.get("model")
+        effort = settings.get("model_reasoning_effort")
+        if model:
+            return model + (f", {effort}" if effort else "")
+    return model or "既定"
 
 
-def display(name: str) -> str:
-    return {"none": "スキルなし", "skill": "スキルあり"}.get(name, f"旧版 {name}")
-
-
-def claude(prompt: str, model: str | None, system: str | None, schema: dict | None) -> str:
+def claude(prompt: str, model: str | None, schema: dict | None, read_dir: Path | None) -> str:
     command = [shutil.which("claude") or "claude", "--print", "--output-format", "json",
-               "--tools", "", "--disable-slash-commands",
+               "--tools", "Read" if read_dir else "", "--disable-slash-commands",
                "--no-session-persistence", "--setting-sources", "project",
                "--settings", '{"disableAllHooks":true,"autoMemoryEnabled":false}',
                "--strict-mcp-config", "--mcp-config", '{"mcpServers":{}}']
+    if read_dir:
+        command += ["--add-dir", str(read_dir), "--allowedTools", "Read"]
     if model:
         command += ["--model", model]
-    if system:
-        command += ["--append-system-prompt", system]
     if schema:
         command += ["--json-schema", json.dumps(schema)]
     with tempfile.TemporaryDirectory(prefix="skill-benchmark-") as cwd:
@@ -134,19 +147,22 @@ def claude(prompt: str, model: str | None, system: str | None, schema: dict | No
     response = json.loads(result.stdout) if result.stdout.strip().startswith("{") else {}
     if result.returncode or response.get("is_error"):
         raise RuntimeError(response.get("result") or result.stderr.strip())
-    if schema:
-        return json.dumps(response.get("structured_output")) if response.get("structured_output") else response["result"]
+    if schema and response.get("structured_output"):
+        return json.dumps(response["structured_output"])
     return response["result"]
 
 
-def codex(prompt: str, model: str | None, system: str | None, schema: dict | None) -> str:
+def codex(prompt: str, model: str | None, schema: dict | None, read_dir: Path | None) -> str:
     # Reuse the feedback tool's table that switches off this repo's skills for Codex,
-    # so the "none" condition cannot load them on its own.
+    # so no condition can load them on its own. The read-only sandbox still lets the
+    # model read the skill copy in read_dir.
     sys.path.insert(0, str(REPO / "tools/skill-feedback"))
     from evaluate import _skill_paths, _table_for_codex
     disabled = _table_for_codex(_skill_paths(REPO), dict(os.environ))
-    with tempfile.TemporaryDirectory(prefix="skill-benchmark-") as cwd:
-        last = Path(cwd) / "last.txt"
+    with tempfile.TemporaryDirectory(prefix="skill-benchmark-") as tmp:
+        cwd = Path(tmp) / "work"
+        cwd.mkdir()
+        last = Path(tmp) / "last.txt"
         command = [shutil.which("codex") or "codex", "exec", "--ephemeral", "--sandbox", "read-only",
                    "--skip-git-repo-check", "--disable", "hooks", "--disable", "plugins",
                    "--disable", "apps", "-c", "mcp_servers={}", "-c", 'web_search="disabled"',
@@ -154,91 +170,102 @@ def codex(prompt: str, model: str | None, system: str | None, schema: dict | Non
         if model:
             command += ["-m", model]
         if schema:
-            (Path(cwd) / "schema.json").write_text(json.dumps(schema), encoding="utf-8")
-            command += ["--output-schema", str(Path(cwd) / "schema.json")]
-        text = f"{system}\n\n---\n\n{prompt}" if system else prompt
-        result = subprocess.run(command + ["-"], cwd=cwd, input=text, capture_output=True,
+            (Path(tmp) / "schema.json").write_text(json.dumps(schema), encoding="utf-8")
+            command += ["--output-schema", str(Path(tmp) / "schema.json")]
+        result = subprocess.run(command + ["-"], cwd=cwd, input=prompt, capture_output=True,
                                 text=True, timeout=TIMEOUT, check=False)
         if result.returncode or not last.is_file():
             raise RuntimeError(result.stderr.strip()[-2000:])
         return last.read_text(encoding="utf-8")
 
 
-def ask(args, prompt: str, model: str | None, system: str | None = None,
-        schema: dict | None = None) -> str:
-    return (claude if args.engine == "claude" else codex)(prompt, model, system, schema)
+def ask(args, prompt: str, model: str | None, schema: dict | None = None,
+        read_dir: Path | None = None) -> str:
+    return (claude if args.engine == "claude" else codex)(prompt, model, schema, read_dir)
 
 
-def answer(case: dict, condition: str, out: Path, args) -> str:
-    path = out / "answers" / label(condition) / f"{case['id']}.md"
+def answer(case: dict, condition: str, sample: int, args) -> str:
+    path = args.out / "answers" / label(condition) / f"{case['id']}-{sample}.md"
     if path.is_file():
         return path.read_text(encoding="utf-8")
-    text = ask(args, case["prompt"], args.model, skill_text(case["skill"], condition))
+    with tempfile.TemporaryDirectory(prefix="skill-copy-") as tmp:
+        prompt = TASK_PREAMBLE + case["prompt"]
+        read_dir = None
+        if condition != "none":
+            root = write_skill(case["skill"], condition, Path(tmp))
+            prompt = skill_preamble(case["skill"], root) + "\n---\n\n" + prompt
+            read_dir = Path(tmp)
+        text = ask(args, prompt, args.model, read_dir=read_dir)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8")
     return text
 
 
-def judge(case: dict, a: str, b: str, args) -> dict:
+def grade(case: dict, condition: str, sample: int, args, round_: int = 1) -> list[bool]:
+    suffix = "" if round_ == 1 else f"-g{round_}"
+    path = args.out / "grades" / label(condition) / f"{case['id']}-{sample}{suffix}.json"
+    if path.is_file():
+        return json.loads(path.read_text(encoding="utf-8"))["met"]
     rubric = "\n".join(f"{i + 1}. {item}" for i, item in enumerate(case["rubric"]))
-    verdict = json.loads(ask(args, JUDGE_PROMPT.format(prompt=case["prompt"], rubric=rubric,
-                                                       a=a, b=b),
-                             args.judge_model, schema=JUDGE_SCHEMA))
+    text = answer(case, condition, sample, args)
+    verdict = json.loads(ask(args, GRADE_PROMPT.format(prompt=case["prompt"], rubric=rubric,
+                                                       answer=text),
+                             args.judge_model, schema=GRADE_SCHEMA))
     if len(verdict["items"]) != len(case["rubric"]):
-        raise ValueError(f"{case['id']}: judge returned {len(verdict['items'])} items")
-    return verdict
+        raise ValueError(f"{case['id']}: grader returned {len(verdict['items'])} items")
+    met = [item["met"] for item in verdict["items"]]
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({"met": met, "items": verdict["items"]}, ensure_ascii=False,
+                               indent=2), encoding="utf-8")
+    return met
 
 
-def evaluate(case: dict, baseline: str, candidate: str, out: Path, args) -> dict:
-    base = answer(case, baseline, out, args)
-    cand = answer(case, candidate, out, args)
-    # Judge twice with the order swapped to cancel position bias.
-    first = judge(case, base, cand, args)
-    second = judge(case, cand, base, args)
-    items = [{"baseline": (f["A"] + s["B"]) / 2, "candidate": (f["B"] + s["A"]) / 2}
-             for f, s in zip(first["items"], second["items"])]
-    votes = {"A": "baseline", "B": "candidate", "tie": "tie"}, {"A": "candidate", "B": "baseline", "tie": "tie"}
-    picks = votes[0][first["preferred"]], votes[1][second["preferred"]]
-    winner = picks[0] if picks[0] == picks[1] else "tie"
-    return {"id": case["id"], "skill": case["skill"], "items": items, "winner": winner,
-            "reasons": [first["reason"], second["reason"]],
-            "length": {"baseline": len(base), "candidate": len(cand)}}
+def rate(results: list[dict], cond: str, sample: int | None = None) -> float:
+    marks = [m for r in results for s, met in enumerate(r["met"][cond])
+             if sample is None or s == sample for m in met]
+    return sum(marks) / len(marks) * 100
 
 
-def report(results: list[dict], cases: list[dict], base_dir: str, cand_dir: str, args) -> str:
+def report(results: list[dict], cases: list[dict], conditions: list[tuple[str, str]],
+           args) -> str:
     by_id = {case["id"]: case for case in cases}
-    baseline, candidate = display(base_dir), display(cand_dir)
-    lines = [f"# スキル比較：{baseline} → {candidate}", "",
-             f"- 実行：{args.engine} CLI、回答モデル：`{args.model or default_model(args.engine)}`、"
-             f"評価モデル：`{args.judge_model or default_model(args.engine)}`",
-             "- 評価は回答の順番を入れ替えて2回行い、項目の達成率は2回の平均。",
-             "- 「勝ち」は2回とも同じ側を選んだ場合だけ数え、判定が割れたら引き分けにする。", "",
-             "## スキル別", "",
-             f"| スキル | 評価項目の達成率（{baseline} → {candidate}） | 勝ち / 引き分け / 負け | 回答の長さ（文字） |",
-             "|---|---|---|---|"]
-    skills = sorted({r["skill"] for r in results})
-    for skill in skills:
+    names = [name for name, _ in conditions]
+    labels = [label(cond) for _, cond in conditions]
+    lines = [f"# スキルの効果：{' / '.join(names)}", "",
+             f"- 実行：{args.engine} CLI、回答モデル：`{model_name(args.engine, args.model)}`、"
+             f"採点モデル：`{model_name(args.engine, args.judge_model)}`",
+             f"- 各条件で、1つの依頼に {args.samples} 回ずつ回答を作り、それぞれ {args.grades} 回採点して平均した。",
+             "- 採点者は回答を1つずつ読み、どの条件の回答かは知らない。",
+             "- スキルありの条件では SKILL.md を渡し、参照ファイルは必要なときに読めるようにした。",
+             "", "## スキル別", "",
+             "数字は評価項目の達成率。括弧内は回ごとの最小〜最大。", "",
+             "| スキル | " + " | ".join(names) + " | 回答の長さ（文字、平均） |",
+             "|---|" + "---|" * len(names) + "---|"]
+    for skill in sorted({r["skill"] for r in results}):
         rows = [r for r in results if r["skill"] == skill]
-        items = [item for r in rows for item in r["items"]]
-        rate = lambda side: sum(i[side] for i in items) / len(items) * 100
-        count = lambda value: sum(r["winner"] == value for r in rows)
-        length = lambda side: sum(r["length"][side] for r in rows) // len(rows)
-        lines.append(f"| {skill} | {rate('baseline'):.0f}% → **{rate('candidate'):.0f}%** | "
-                     f"{count('candidate')} / {count('tie')} / {count('baseline')} | "
-                     f"{length('baseline'):,} → {length('candidate'):,} |")
-    lines += ["", "## ケース別", ""]
+        cells = []
+        for lab in labels:
+            per = [rate(rows, lab, s) for s in range(args.samples)]
+            cells.append(f"{rate(rows, lab):.0f}%（{min(per):.0f}〜{max(per):.0f}）")
+        lengths = " → ".join(f"{sum(sum(r['length'][lab]) for r in rows) // (len(rows) * args.samples):,}"
+                             for lab in labels)
+        lines.append(f"| {skill} | " + " | ".join(cells) + f" | {lengths} |")
+    totals = [f"**{rate(results, lab):.0f}%**" for lab in labels]
+    lines.append("| **全体** | " + " | ".join(totals) + " | |")
+    lines += ["", "## 依頼別", "",
+              f"数字は {args.samples} 回の回答のうち、その項目を満たした回数（採点ごとの平均）。", ""]
     for r in results:
         case = by_id[r["id"]]
-        lines += [f"### {r['id']}", "", f"> {case['prompt'].replace(chr(10), chr(10) + '> ')}", "",
-                  f"| 評価項目 | {baseline} | {candidate} |", "|---|---|---|"]
-        mark = lambda v: {1.0: "○", 0.5: "△", 0.0: "×"}[v]
-        for text, item in zip(case["rubric"], r["items"]):
-            lines.append(f"| {text} | {mark(item['baseline'])} | {mark(item['candidate'])} |")
-        winner = {"candidate": candidate, "baseline": baseline, "tie": "引き分け"}[r["winner"]]
-        lines += ["", f"評価者の判定：**{winner}**。{r['reasons'][0]}", "",
-                  f"回答の全文：[{baseline}](answers/{base_dir}/{r['id']}.md)、"
-                  f"[{candidate}](answers/{cand_dir}/{r['id']}.md)", ""]
-    lines += ["○は2回とも満たす、△は1回だけ満たす、×は満たさないと判定された項目。", ""]
+        source = "（新しい依頼）" if case.get("new") else ""
+        lines += [f"### {r['id']}{source}", "",
+                  f"> {case['prompt'].replace(chr(10), chr(10) + '> ')}", "",
+                  "| 評価項目 | " + " | ".join(names) + " |", "|---|" + "---|" * len(names)]
+        for i, text in enumerate(case["rubric"]):
+            counts = [sum(met[i] for met in r["met"][lab]) for lab in labels]
+            lines.append(f"| {text} | " + " | ".join(f"{c:g}" for c in counts) + " |")
+        links = "、".join(f"[{name} {s + 1}](answers/{lab}/{r['id']}-{s + 1}.md)"
+                         for name, lab in zip(names, labels) for s in range(args.samples))
+        lines += ["", f"回答の全文：{links}", ""]
     return "\n".join(lines)
 
 
@@ -246,28 +273,45 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--conditions", default="none,WORKTREE")
     parser.add_argument("--skills", help="カンマ区切り。省略するとすべて")
+    parser.add_argument("--samples", type=int, default=3, help="1つの依頼に回答を作る回数")
+    parser.add_argument("--grades", type=int, default=1, help="1つの回答を採点する回数（平均を使う）")
     parser.add_argument("--out", type=Path, default=REPO / "benchmarks")
     parser.add_argument("--engine", choices=["claude", "codex"], default="claude")
     parser.add_argument("--model", help="回答に使うモデル。省略すると各CLIの既定")
-    parser.add_argument("--judge-model", help="評価に使うモデル。省略すると各CLIの既定")
+    parser.add_argument("--judge-model", help="採点に使うモデル。省略すると各CLIの既定")
     parser.add_argument("--jobs", type=int, default=6)
     args = parser.parse_args()
+    args.out = args.out.resolve()
 
-    baseline, candidate = args.conditions.split(",")
+    conditions = [parse_condition(text) for text in args.conditions.split(",")]
     cases = json.loads(CASES.read_text(encoding="utf-8"))
     if args.skills:
         cases = [case for case in cases if case["skill"] in args.skills.split(",")]
-    args.out.mkdir(parents=True, exist_ok=True)
+    jobs = [(case, cond, s) for case in cases for _, cond in conditions
+            for s in range(1, args.samples + 1)]
     with ThreadPoolExecutor(args.jobs) as pool:
-        # Generate every answer first so the judges never wait on a shared file.
-        list(pool.map(lambda job: answer(job[0], job[1], args.out, args),
-                      [(case, cond) for case in cases for cond in (baseline, candidate)]))
-        results = list(pool.map(lambda case: evaluate(case, baseline, candidate, args.out, args),
-                                cases))
+        # Answers first, so no grader waits on an answer another thread is writing.
+        list(pool.map(lambda job: answer(*job, args), jobs))
+        grade_jobs = [(*job, r) for job in jobs for r in range(1, args.grades + 1)]
+        grades = list(pool.map(lambda job: grade(*job[:3], args, job[3]), grade_jobs))
+    # Average the grading rounds, so each mark is the share of rounds that found it met.
+    met = {}
+    for (case, cond, s, _), g in zip(grade_jobs, grades):
+        met.setdefault((case["id"], label(cond), s), []).append(g)
+    met = {key: [sum(col) / len(col) for col in zip(*rounds)] for key, rounds in met.items()}
+    results = []
+    for case in cases:
+        labs = [label(cond) for _, cond in conditions]
+        results.append({
+            "id": case["id"], "skill": case["skill"],
+            "met": {lab: [met[(case["id"], lab, s)] for s in range(1, args.samples + 1)]
+                    for lab in labs},
+            "length": {lab: [len(answer(case, cond, s, args)) for s in range(1, args.samples + 1)]
+                       for lab, (_, cond) in zip(labs, conditions)},
+        })
     (args.out / "results.json").write_text(json.dumps(results, ensure_ascii=False, indent=2),
                                            encoding="utf-8")
-    (args.out / "report.md").write_text(
-        report(results, cases, label(baseline), label(candidate), args), encoding="utf-8")
+    (args.out / "report.md").write_text(report(results, cases, conditions, args), encoding="utf-8")
     print(args.out / "report.md")
 
 

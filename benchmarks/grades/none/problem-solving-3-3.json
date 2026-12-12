@@ -1,0 +1,31 @@
+{
+  "met": [
+    false,
+    false,
+    false,
+    false,
+    false
+  ],
+  "items": [
+    {
+      "met": false,
+      "evidence": "「直近数週間のジョブの待ち時間」「ログがあれば待ち時間を確認し」"
+    },
+    {
+      "met": false,
+      "evidence": "「待っていたGPUの枚数・VRAM」"
+    },
+    {
+      "met": false,
+      "evidence": "「キューや予約ルールを見直し、待ち時間が減るか確かめる」"
+    },
+    {
+      "met": false,
+      "evidence": "「設置費や保守費も含めて300万円に収まる構成を検討する」"
+    },
+    {
+      "met": false,
+      "evidence": "「実験の延期や断念が繰り返されている」「追加購入を申請する。」"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "met": [
+    false,
+    true,
+    true,
+    false,
+    true
+  ],
+  "items": [
+    {
+      "met": false,
+      "evidence": "なし"
+    },
+    {
+      "met": true,
+      "evidence": "登録時はメールアドレスとパスワードだけにし、ほかの項目は必要になった場面で聞く"
+    },
+    {
+      "met": true,
+      "evidence": "全角・半角やひらがな・カタカナは可能な範囲で自動変換する"
+    },
+    {
+      "met": false,
+      "evidence": "なし"
+    },
+    {
+      "met": true,
+      "evidence": "「入力開始から登録完了までの流れ」を計測し、「両方で同じ基準を使って登録完了率を比較」"
+    }
+  ]
+}

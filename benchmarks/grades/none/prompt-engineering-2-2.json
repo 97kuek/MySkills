@@ -1,0 +1,31 @@
+{
+  "met": [
+    true,
+    false,
+    false,
+    true,
+    true
+  ],
+  "items": [
+    {
+      "met": true,
+      "evidence": "JSON Schemaを指定できる構造化出力を使う。必須項目や型を生成時に制約できます。"
+    },
+    {
+      "met": false,
+      "evidence": "なし"
+    },
+    {
+      "met": false,
+      "evidence": "なし"
+    },
+    {
+      "met": true,
+      "evidence": "期待する項目と型を検証してから後続処理に渡すようにします。検証に失敗したら、その議事録だけを再試行や確認に回します。"
+    },
+    {
+      "met": true,
+      "evidence": "構文エラーや型の不一致なら、たとえば再試行は1回までにします。"
+    }
+  ]
+}

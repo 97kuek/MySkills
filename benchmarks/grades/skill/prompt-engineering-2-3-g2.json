@@ -1,0 +1,31 @@
+{
+  "met": [
+    true,
+    true,
+    false,
+    true,
+    true
+  ],
+  "items": [
+    {
+      "met": true,
+      "evidence": "API が対応していれば、現在の JSON 形式を JSON Schema に定義し、厳格な Structured Outputs を使う"
+    },
+    {
+      "met": true,
+      "evidence": "「各要素に `task`（文字列）、`assignee`（文字列または `null`）、`due_date`（文字列または `null`）を必須にします」「受け取り側で同じスキーマを検証します」"
+    },
+    {
+      "met": false,
+      "evidence": "なし"
+    },
+    {
+      "met": true,
+      "evidence": "スキーマに合うことを確認してから後続処理に渡します"
+    },
+    {
+      "met": true,
+      "evidence": "JSON の解析やスキーマ検証に失敗した場合も、再試行は1回までにします。"
+    }
+  ]
+}
