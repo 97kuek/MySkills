@@ -24,6 +24,7 @@ import sys
 import tempfile
 
 REPO = Path(__file__).resolve().parents[2]
+SKILLS = REPO / "skills"
 CASES = Path(__file__).with_name("cases.json")
 TIMEOUT = 900
 
@@ -102,10 +103,15 @@ def write_skill(skill: str, condition: str, dest: Path) -> Path:
     """Copy a skill as it is in `condition` into dest and return its folder."""
     root = dest / skill
     if condition == "WORKTREE" or Path(condition).is_dir():
-        shutil.copytree((REPO if condition == "WORKTREE" else Path(condition)) / skill, root)
+        shutil.copytree((SKILLS if condition == "WORKTREE" else Path(condition)) / skill, root)
         return root
-    for path in git("ls-tree", "-r", "--name-only", condition, skill).split():
-        target = dest / path
+    # Skills moved from the repository root into skills/; older commits keep them at the root.
+    for prefix in ("skills/", ""):
+        paths = git("ls-tree", "-r", "--name-only", condition, prefix + skill).split()
+        if paths:
+            break
+    for path in paths:
+        target = dest / path.removeprefix(prefix)
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(git("show", f"{condition}:{path}"), encoding="utf-8")
     return root
@@ -152,13 +158,31 @@ def claude(prompt: str, model: str | None, schema: dict | None, read_dir: Path |
     return response["result"]
 
 
+def codex_skill_table() -> str:
+    """A Codex `skills.config` override that keeps the user's entries and disables this repo's skills."""
+    import tomllib
+    codex_home = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex")
+    config = codex_home / "config.toml"
+    entries = {}
+    if config.is_file():
+        for record in tomllib.loads(config.read_text(encoding="utf-8")).get("skills", {}).get("config", []):
+            if isinstance(record.get("path"), str):
+                entries[record["path"]] = bool(record.get("enabled", True))
+    for skill in sorted(p.name for p in SKILLS.iterdir() if (p / "SKILL.md").is_file()):
+        for root in (SKILLS, Path.home() / ".agents/skills", codex_home / "skills"):
+            path = root / skill / "SKILL.md"
+            if path.is_file():
+                entries[str(path)] = False
+                entries[str(path.resolve())] = False
+    records = (f"{{path={json.dumps(path, ensure_ascii=False)},enabled={str(on).lower()}}}"
+               for path, on in sorted(entries.items()))
+    return "skills.config=[" + ",".join(records) + "]"
+
+
 def codex(prompt: str, model: str | None, schema: dict | None, read_dir: Path | None) -> str:
-    # Reuse the feedback tool's table that switches off this repo's skills for Codex,
-    # so no condition can load them on its own. The read-only sandbox still lets the
-    # model read the skill copy in read_dir.
-    sys.path.insert(0, str(REPO / "tools/skill-feedback"))
-    from evaluate import _skill_paths, _table_for_codex
-    disabled = _table_for_codex(_skill_paths(REPO), dict(os.environ))
+    # Switch off this repo's skills so no condition can load them on its own.
+    # The read-only sandbox still lets the model read the skill copy in read_dir.
+    disabled = codex_skill_table()
     with tempfile.TemporaryDirectory(prefix="skill-benchmark-") as tmp:
         cwd = Path(tmp) / "work"
         cwd.mkdir()
@@ -260,6 +284,14 @@ def report(results: list[dict], cases: list[dict], conditions: list[tuple[str, s
         lines.append(f"| {skill} | " + " | ".join(cells) + f" | {lengths} |")
     totals = [f"**{rate(results, lab):.0f}%**" for lab in labels]
     lines.append("| **全体** | " + " | ".join(totals) + " | |")
+    held = {case["id"] for case in cases if case.get("holdout")}
+    if held:
+        # Cases marked holdout were written after the skills were tuned and are never used to tune
+        # them, so their total is the fairer estimate.
+        for name, rows in (("調整に使った依頼", [r for r in results if r["id"] not in held]),
+                           ("調整に使っていない依頼", [r for r in results if r["id"] in held])):
+            if rows:
+                lines.append(f"| {name} | " + " | ".join(f"{rate(rows, lab):.0f}%" for lab in labels) + " | |")
     lines += ["", "## 依頼別", "",
               f"数字は {args.samples} 回の回答のうち、その項目を満たした回数（採点ごとの平均）。", ""]
     for r in results:

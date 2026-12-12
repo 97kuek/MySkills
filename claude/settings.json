@@ -1,0 +1,165 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "cleanupPeriodDays": 365,
+  "permissions": {
+    "allow": [
+      "Read(~/**)",
+      "Read(//opt/homebrew/**)",
+      "Read(//tmp/**)",
+      "Read(//private/tmp/**)",
+      "WebSearch",
+      "WebFetch(domain:github.com)",
+      "Bash(git branch *)",
+      "Bash(git checkout *)",
+      "Bash(git switch *)",
+      "Bash(git fetch *)",
+      "Bash(git pull *)",
+      "Bash(git merge *)",
+      "Bash(git commit *)",
+      "Bash(git ls-tree *)",
+      "Bash(gh pr *)",
+      "Bash(gh run *)",
+      "Bash(uv pip *)",
+      "Bash(uv venv *)",
+      "Bash(uv tool *)",
+      "Bash(.venv/bin/python -m pytest *)",
+      "Bash(.venv/bin/ruff check *)",
+      "Bash(.venv/bin/ruff format *)",
+      "Bash(.venv/bin/ty check *)",
+      "Bash(python3 -V)",
+      "Bash(python3 -m json.tool)",
+      "Bash(npm -v)",
+      "Bash(npm audit *)",
+      "Bash(npx tsc *)",
+      "Bash(npx vite *)",
+      "Bash(go test *)"
+    ],
+    "deny": [
+      "Read(~/.ssh/id_*)",
+      "Read(~/.config/zsh/local/*.zsh)",
+      "Read(~/.codex/auth.json)",
+      "Read(~/.config/gh/hosts.yml)",
+      "Read(~/.config/gcloud/credentials.db)",
+      "Read(~/.config/gcloud/application_default_credentials.json)",
+      "Read(~/.aws/credentials)",
+      "Read(~/.docker/config.json)",
+      "Read(~/.npmrc)",
+      "Read(**/.env)",
+      "Read(**/.env.local)",
+      "Read(**/.env.*.local)",
+      "Read(**/.env.development)",
+      "Read(**/.env.production)",
+      "Read(**/.env.staging)",
+      "Read(**/.env.test)"
+    ],
+    "ask": [
+      "Bash(git push *)",
+      "Bash(git reset --hard *)",
+      "Bash(git clean *)",
+      "Bash(sudo *)"
+    ]
+  },
+  "model": "opus[1m]",
+  "hooks": {
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -x ~/.cargo/bin/taskfolio ] && ~/.cargo/bin/taskfolio hook || true"
+          }
+        ]
+      }
+    ],
+    "Notification": [
+      {
+        "matcher": "permission_prompt",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -x ~/.cargo/bin/taskfolio ] && ~/.cargo/bin/taskfolio hook-status claude || true",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "PostToolBatch": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -x ~/.cargo/bin/taskfolio ] && ~/.cargo/bin/taskfolio hook-status claude || true",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -x ~/.cargo/bin/taskfolio ] && ~/.cargo/bin/taskfolio hook-status claude || true",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "StopFailure": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -x ~/.cargo/bin/taskfolio ] && ~/.cargo/bin/taskfolio hook-status claude || true",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -x ~/.cargo/bin/taskfolio ] && ~/.cargo/bin/taskfolio hook-status claude || true",
+            "timeout": 3
+          }
+        ]
+      }
+    ]
+  },
+  "statusLine": {
+    "type": "command",
+    "command": "# taskfolio claude-statusline v1\nset --\nif [ -x \"$HOME\"/.cargo/bin/taskfolio ]; then exec \"$HOME\"/.cargo/bin/taskfolio claude-statusline \"$@\"; fi\nif [ \"$#\" -eq 2 ]; then exec \"${SHELL:-/bin/sh}\" -c \"$2\"; fi"
+  },
+  "enabledPlugins": {
+    "clangd-lsp@claude-plugins-official": true,
+    "codex@openai-codex": true,
+    "mattpocock-skills@claude-plugins-official": true,
+    "superpowers@claude-plugins-official": true,
+    "swift-lsp@claude-plugins-official": true
+  },
+  "extraKnownMarketplaces": {
+    "claude-plugins-official": {
+      "source": {
+        "source": "github",
+        "repo": "anthropics/claude-plugins-official"
+      }
+    },
+    "openai-codex": {
+      "source": {
+        "source": "github",
+        "repo": "openai/codex-plugin-cc"
+      }
+    }
+  },
+  "modelSettings": {
+    "claude-opus-5-5": {
+      "effortLevel": "high"
+    }
+  },
+  "tui": "fullscreen",
+  "skipWorkflowUsageWarning": true,
+  "theme": "dark",
+  "agentPushNotifEnabled": true
+}
